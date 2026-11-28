@@ -375,24 +375,168 @@ def imc_lambda(tau, dead, mode):
         return 1.0 * tau
     raise ValueError("mode")
 
-def imc_tune(model_type, gain_eu_per_op, tau, dead, pv_span_eu, mode="normal", controller_type="PI"):
+def imc_tune(model_type, gain_eu_per_op, tau, dead, pv_span_eu, mode="normal", controller_type="PI", damp=1.0):
+    """
+    IMC/SIMC-Tuning für ideale (ISA) PID-Form, Prozessgain in %PV/%OP.
+    PT1:  Kc = tau/(K(λ+θ)), Ti = tau
+    PT2 (tau²s² + 2ζ·tau·s + 1):
+      PID: Kc = 2ζ·tau/(K(λ+θ)), Ti = 2ζ·tau, Td = tau/(2ζ)
+      PI : ζ>=1 → Half-Rule (SIMC) auf reale Zeitkonstanten, ζ<1 → PID-Formel ohne D
+    """
     lam = imc_lambda(tau, dead, mode)
-    denom = (lam + dead)
-
     Kpct = 0.0 if abs(pv_span_eu) < 1e-12 else (100.0 * gain_eu_per_op / pv_span_eu)  # %PV/%OP
     if abs(Kpct) < 1e-12:
-        Kc = 0.0
-    else:
-        Kc = tau / (Kpct * denom)  # %OP/%PV
+        return 0.0, max(tau, 0.0), 0.0, lam
 
+    z = max(float(damp), 1e-6)
     if model_type == "PT1":
-        Ti = tau
-        Td = 0.0
+        Kc = tau / (Kpct * (lam + dead)); Ti = tau; Td = 0.0
+    elif controller_type == "PID":
+        Kc = 2.0 * z * tau / (Kpct * (lam + dead)); Ti = 2.0 * z * tau; Td = tau / (2.0 * z)
+    elif z >= 1.0:
+        r = np.sqrt(z * z - 1.0)
+        t1, t2 = tau * (z + r), tau * (z - r)
+        t1_eff, dead_eff = t1 + 0.5 * t2, dead + 0.5 * t2
+        Kc = t1_eff / (Kpct * (lam + dead_eff)); Ti = min(t1_eff, 4.0 * (lam + dead_eff)); Td = 0.0
     else:
-        Ti = 2.0 * tau
-        Td = 0.5 * tau if controller_type == "PID" else 0.0
+        Kc = 2.0 * z * tau / (Kpct * (lam + dead)); Ti = 2.0 * z * tau; Td = 0.0
 
     return Kc, Ti, Td, lam
+
+# =========================================================
+# Modell-Identifikation aus Sprungtest (offener Regelkreis)
+# Fit von PT1/PT2 + Totzeit an gemessene OP/PV-Daten
+# =========================================================
+def _expm(A):
+    """Matrixexponential (Scaling & Squaring + Taylor), reicht für kleine Matrizen."""
+    nrm = np.max(np.sum(np.abs(A), axis=1))
+    s = max(0, int(np.ceil(np.log2(nrm))) + 1) if nrm > 0 else 0
+    As = A / (2.0 ** s)
+    E = np.eye(A.shape[0]); term = np.eye(A.shape[0])
+    for k in range(1, 20):
+        term = term @ As / k
+        E = E + term
+    for _ in range(s):
+        E = E @ E
+    return E
+
+def simulate_open_loop(model_type, K, tau, dead, damp, t, u_dev):
+    """Offener Kreis in Abweichungsgrößen, ZOH-diskretisiert, Totzeit per Interpolation."""
+    t = np.asarray(t, float); u_dev = np.asarray(u_dev, float)
+    dt = float(np.median(np.diff(t)))
+    u_d = np.interp(t - dead, t, u_dev, left=0.0)
+    tau = max(tau, 1e-9)
+    if model_type == "PT1":
+        A = np.array([[-1.0 / tau]]); B = np.array([K / tau])
+    else:
+        z = max(damp, 1e-6)
+        A = np.array([[0.0, 1.0], [-1.0 / tau**2, -2.0 * z / tau]])
+        B = np.array([0.0, K / tau**2])
+    Ad = _expm(A * dt)
+    Bd = np.linalg.solve(A, (Ad - np.eye(len(B))) @ B)
+    x = np.zeros(len(B)); y = np.zeros(len(t))
+    for k in range(1, len(t)):
+        x = Ad @ x + Bd * u_d[k - 1]
+        y[k] = x[0]
+    return y
+
+def _nelder_mead(f, x0, step, iters=400, tol=1e-10):
+    n = len(x0)
+    pts = [np.asarray(x0, float)] + [np.asarray(x0, float) + np.eye(n)[i] * step[i] for i in range(n)]
+    vals = [f(p) for p in pts]
+    for _ in range(iters):
+        order = np.argsort(vals); pts = [pts[i] for i in order]; vals = [vals[i] for i in order]
+        if abs(vals[-1] - vals[0]) < tol * (abs(vals[0]) + tol):
+            break
+        c = np.mean(pts[:-1], axis=0)
+        xr = c + (c - pts[-1]); fr = f(xr)
+        if fr < vals[0]:
+            xe = c + 2.0 * (c - pts[-1]); fe = f(xe)
+            pts[-1], vals[-1] = (xe, fe) if fe < fr else (xr, fr)
+        elif fr < vals[-2]:
+            pts[-1], vals[-1] = xr, fr
+        else:
+            xc = c + 0.5 * (pts[-1] - c); fc = f(xc)
+            if fc < vals[-1]:
+                pts[-1], vals[-1] = xc, fc
+            else:
+                for i in range(1, n + 1):
+                    pts[i] = pts[0] + 0.5 * (pts[i] - pts[0]); vals[i] = f(pts[i])
+    i = int(np.argmin(vals))
+    return pts[i], vals[i]
+
+def identify_model(t, op, pv, model_type="PT1", max_points=600):
+    """
+    Liefert dict(gain, tau, dead, damp, r2, t, pv_meas, pv_fit).
+    t in min, op in %, pv in EU. Startwerte = Ruhewerte am Anfang der Messung.
+    """
+    t = np.asarray(t, float); op = np.asarray(op, float); pv = np.asarray(pv, float)
+    ok = np.isfinite(t) & np.isfinite(op) & np.isfinite(pv)
+    t, op, pv = t[ok], op[ok], pv[ok]
+    idx = np.argsort(t); t, op, pv = t[idx], op[idx], pv[idx]
+    if len(t) < 10 or t[-1] <= t[0]:
+        raise ValueError("Zu wenige gültige Datenpunkte (mind. 10 benötigt).")
+
+    # auf äquidistantes Raster bringen
+    n = int(min(max_points, max(len(t), 50)))
+    tg = np.linspace(t[0], t[-1], n)
+    opg = np.interp(tg, t, op); pvg = np.interp(tg, t, pv)
+    tg = tg - tg[0]
+
+    n0 = max(3, n // 50)
+    u0, y0 = float(np.mean(opg[:n0])), float(np.mean(pvg[:n0]))
+    du, dy = opg - u0, pvg - y0
+    if np.max(np.abs(du)) < 1e-9:
+        raise ValueError("OP ändert sich nicht – kein Sprung in den Daten erkennbar.")
+
+    # Startwerte aus Sprungantwort
+    n_tail = max(3, n // 10)
+    du_end = float(np.mean(du[-n_tail:])) or float(du[np.argmax(np.abs(du))])
+    K0 = float(np.mean(dy[-n_tail:])) / du_end if abs(du_end) > 1e-9 else 1.0
+    k_step = int(np.argmax(np.abs(du) > 0.5 * np.max(np.abs(du))))
+    t_step = tg[k_step]
+    dy_end = float(np.mean(dy[-n_tail:]))
+    def t_frac(f):
+        if abs(dy_end) < 1e-12:
+            return None
+        hit = np.where((dy / dy_end) >= f)[0]
+        hit = hit[hit >= k_step]
+        return float(tg[hit[0]]) if len(hit) else None
+    t05, t63 = t_frac(0.05), t_frac(0.632)
+    span_t = tg[-1]
+    dead0 = max((t05 - t_step) if t05 is not None else 0.05 * span_t, 0.0)
+    tau0 = max((t63 - t_step - dead0) if t63 is not None else 0.2 * span_t, 0.02 * span_t)
+    if model_type == "PT2":
+        tau0 *= 0.5
+
+    def unpack(p):
+        K = p[0]; tau = np.exp(p[1]); dead = abs(p[2])
+        z = np.exp(p[3]) if model_type == "PT2" else 1.0
+        return K, tau, dead, z
+
+    def cost(p):
+        K, tau, dead, z = unpack(p)
+        if dead > span_t or tau > 50 * span_t:
+            return 1e30
+        e = simulate_open_loop(model_type, K, tau, dead, z, tg, du) - dy
+        return float(np.dot(e, e))
+
+    x0 = [K0, np.log(tau0), dead0] + ([0.0] if model_type == "PT2" else [])
+    step = [0.3 * abs(K0) + 1e-3, 0.5, 0.1 * span_t + 1e-3] + ([0.5] if model_type == "PT2" else [])
+    best, fbest = None, np.inf
+    for _ in range(3):  # Neustarts gegen lokale Minima
+        x, fx = _nelder_mead(cost, x0 if best is None else best, step)
+        if fx < fbest - 1e-12:
+            best, fbest = x, fx
+        else:
+            break
+
+    K, tau, dead, z = unpack(best)
+    y_fit = simulate_open_loop(model_type, K, tau, dead, z, tg, du) + y0
+    ss_tot = float(np.sum((pvg - np.mean(pvg)) ** 2))
+    r2 = 1.0 - fbest / ss_tot if ss_tot > 1e-12 else float("nan")
+    return dict(gain=float(K), tau=float(tau), dead=float(dead), damp=float(z), r2=float(r2),
+                t=tg, op=opg, pv_meas=pvg, pv_fit=y_fit)
 
 # =========================================================
 # Simulation
@@ -449,6 +593,9 @@ def simulate_case(
         du = pid.step(sp_pct, pv_pct)
         op_cmd = op0 + du + op_dist[k]
         op[k] = clamp(op_cmd, op_min, op_max)
+        # Anti-Windup (Back-Calculation): Integrator nicht über OP-Grenzen hinauslaufen lassen
+        if op[k] != op_cmd:
+            pid.i += op[k] - op_cmd
 
         pv[k] = proc.step(op[k])
 
@@ -500,29 +647,76 @@ def make_plot(t, sp, pv, op, title, op_min, op_max):
 # =========================================================
 # Streamlit App
 # =========================================================
-st.set_page_config(layout="wide")
-st.title("PID Tuning Simulator (Streamlit)")
+st.set_page_config(layout="wide", page_title="PID Tuning Simulator")
+st.title("PID Tuning Simulator")
 
-# --- session defaults ---
+EQS = ["EqA", "EqB", "EqC", "EqD", "EqE"]
+PID_FIELDS = ["eq", "reverse", "Kc", "Ti", "Td", "d_filter"]
+PID_DEFAULT = dict(eq="EqB", reverse=False, Kc=0.5, Ti=12.0, Td=0.0, d_filter=0.0)
+
 def ss_init(key, default):
     if key not in st.session_state:
         st.session_state[key] = default
 
-ss_init("before", dict(eq="EqB", reverse=False, Kc=0.5, Ti=12.0, Td=0.0, d_filter=0.0))
-ss_init("after",  dict(eq="EqB", reverse=False, Kc=0.5, Ti=12.0, Td=0.0, d_filter=0.0))
+# Prozess-Widgets (mit Keys, damit Identifikation/IMC sie setzen können)
+for k, v in dict(p_model="PT2", p_gain=1.954, p_tau=6.0, p_dead=1.0, p_damp=1.0,
+                 imc_mode="normal", imc_ctrl="PI").items():
+    ss_init(k, v)
+for side in ("before", "after"):
+    for f in PID_FIELDS:
+        ss_init(f"{side}_{f}", PID_DEFAULT[f])
 ss_init("imc_last", "")
+ss_init("sim", None)
+ss_init("apply_msg", "")
 
+def get_pid(side):
+    return {f: st.session_state[f"{side}_{f}"] for f in PID_FIELDS}
+
+def set_pid(side, params):
+    for f in PID_FIELDS:
+        if f in params:
+            st.session_state[f"{side}_{f}"] = params[f]
+
+# ---------- Callbacks (laufen vor dem Neuaufbau der Seite) ----------
+def cb_copy(src_side, dst_side):
+    set_pid(dst_side, get_pid(src_side))
+
+def cb_imc():
+    ss = st.session_state
+    Kc, Ti, Td, lam = imc_tune(
+        model_type=ss.p_model, gain_eu_per_op=float(ss.p_gain), tau=float(ss.p_tau), dead=float(ss.p_dead),
+        pv_span_eu=float(ss.pv_urv - ss.pv_lrv), mode=ss.imc_mode, controller_type=ss.imc_ctrl,
+        damp=float(ss.p_damp),
+    )
+    set_pid("after", dict(Kc=float(Kc), Ti=float(Ti), Td=float(Td)))
+    ss.imc_last = f"IMC({ss.imc_mode},{ss.imc_ctrl}): λ={lam:.3f} min | Kc={Kc:.4f} | Ti={Ti:.4f} | Td={Td:.4f}"
+
+def cb_apply_suggestion(suggested):
+    set_pid("after", suggested)
+    st.session_state.apply_msg = "Vorschlag übernommen – bitte erneut simulieren."
+
+def cb_apply_ident(res, model_type):
+    ss = st.session_state
+    ss.p_model = model_type
+    ss.p_gain = float(res["gain"])
+    ss.p_tau = float(res["tau"])
+    ss.p_dead = float(res["dead"])
+    if model_type == "PT2":
+        ss.p_damp = float(res["damp"])
+
+# ---------- Sidebar ----------
 with st.sidebar:
     st.header("Prozess (dmcplus)")
-    model_type = st.selectbox("Modell", ["PT1", "PT2"], index=1)
-    gain = st.number_input("Gain (EU/%OP)", value=1.954, format="%.6f")
-    tau  = st.number_input("Tau (min)", value=6.0, format="%.6f")
-    dead = st.number_input("Deadtime (min)", value=1.0, format="%.6f")
-    damp = st.number_input("Damp ζ (nur PT2)", value=1.0, format="%.6f", disabled=(model_type != "PT2"))
+    model_type = st.selectbox("Modell", ["PT1", "PT2"], key="p_model")
+    gain = st.number_input("Gain (EU/%OP)", format="%.6f", key="p_gain")
+    tau  = st.number_input("Tau (min)", format="%.6f", min_value=1e-6, key="p_tau")
+    dead = st.number_input("Deadtime (min)", format="%.6f", min_value=0.0, key="p_dead")
+    damp = st.number_input("Damp ζ (nur PT2)", format="%.6f", min_value=1e-6, key="p_damp",
+                           disabled=(model_type != "PT2"))
 
     st.header("Ranges (DCS)")
-    pv_lrv = st.number_input("PV LRV (EU)", value=0.0, format="%.6f")
-    pv_urv = st.number_input("PV URV (EU)", value=200.0, format="%.6f")
+    pv_lrv = st.number_input("PV LRV (EU)", value=0.0, format="%.6f", key="pv_lrv")
+    pv_urv = st.number_input("PV URV (EU)", value=200.0, format="%.6f", key="pv_urv")
     op_min = st.number_input("OP Min (%)", value=0.0, format="%.3f")
     op_max = st.number_input("OP Max (%)", value=100.0, format="%.3f")
 
@@ -546,193 +740,223 @@ with st.sidebar:
     t_end = st.number_input("t_end (min)", value=30.0, format="%.3f")
 
     st.divider()
-
     st.subheader("IMC → Nachher")
-    imc_mode = st.selectbox("Aggressivität", ["conservative", "normal", "aggressive"], index=1)
-    imc_ctrl = st.selectbox("PI / PID", ["PI", "PID"], index=0)
-
+    st.selectbox("Aggressivität", ["conservative", "normal", "aggressive"], key="imc_mode")
+    st.selectbox("PI / PID", ["PI", "PID"], key="imc_ctrl")
     col_imc1, col_imc2 = st.columns(2)
     with col_imc1:
-        do_imc = st.button("IMC berechnen", type="secondary")
+        st.button("IMC berechnen", on_click=cb_imc)
     with col_imc2:
         do_sim = st.button("Simulieren", type="primary")
 
-    if do_imc:
-        span = float(pv_urv - pv_lrv)
-        Kc_imc, Ti_imc, Td_imc, lam = imc_tune(
-            model_type=model_type,
-            gain_eu_per_op=float(gain),
-            tau=float(tau),
-            dead=float(dead),
-            pv_span_eu=float(span),
-            mode=imc_mode,
-            controller_type=imc_ctrl
-        )
-        st.session_state.after["Kc"] = float(Kc_imc)
-        st.session_state.after["Ti"] = float(Ti_imc)
-        st.session_state.after["Td"] = float(Td_imc)
-        st.session_state.imc_last = f"IMC({imc_mode},{imc_ctrl}): λ={lam:.3f} min | Kc={Kc_imc:.4f} | Ti={Ti_imc:.4f} | Td={Td_imc:.4f}"
+tab_sim, tab_ident = st.tabs(["Regler-Tuning", "Modell aus Sprungtest identifizieren"])
 
-# --- main: PID panels + plots ---
-top = st.container()
-with top:
+# =========================================================
+# Tab 1: Tuning
+# =========================================================
+with tab_sim:
     c1, c2, c3 = st.columns([1, 1, 1])
-    with c1:
-        st.subheader("PID vorher")
-        st.session_state.before["eq"] = st.selectbox("EQ (vorher)", ["EqA","EqB","EqC","EqD","EqE"],
-                                                     index=["EqA","EqB","EqC","EqD","EqE"].index(st.session_state.before["eq"]))
-        st.session_state.before["reverse"] = st.checkbox("Reverse (vorher)", value=st.session_state.before["reverse"])
-        st.session_state.before["Kc"] = st.number_input("Kc (vorher)", value=float(st.session_state.before["Kc"]), format="%.6f")
-        st.session_state.before["Ti"] = st.number_input("Ti (min) (vorher)", value=float(st.session_state.before["Ti"]), format="%.6f")
-        st.session_state.before["Td"] = st.number_input("Td (min) (vorher)", value=float(st.session_state.before["Td"]), format="%.6f")
-        st.session_state.before["d_filter"] = st.number_input("D-Filter (min) (vorher)", value=float(st.session_state.before["d_filter"]), format="%.6f")
-
-    with c2:
-        st.subheader("PID nachher")
-        st.session_state.after["eq"] = st.selectbox("EQ (nachher)", ["EqA","EqB","EqC","EqD","EqE"],
-                                                    index=["EqA","EqB","EqC","EqD","EqE"].index(st.session_state.after["eq"]))
-        st.session_state.after["reverse"] = st.checkbox("Reverse (nachher)", value=st.session_state.after["reverse"])
-        st.session_state.after["Kc"] = st.number_input("Kc (nachher)", value=float(st.session_state.after["Kc"]), format="%.6f")
-        st.session_state.after["Ti"] = st.number_input("Ti (min) (nachher)", value=float(st.session_state.after["Ti"]), format="%.6f")
-        st.session_state.after["Td"] = st.number_input("Td (min) (nachher)", value=float(st.session_state.after["Td"]), format="%.6f")
-        st.session_state.after["d_filter"] = st.number_input("D-Filter (min) (nachher)", value=float(st.session_state.after["d_filter"]), format="%.6f")
-
+    for col, side, label in ((c1, "before", "vorher"), (c2, "after", "nachher")):
+        with col:
+            st.subheader(f"PID {label}")
+            st.selectbox(f"EQ ({label})", EQS, key=f"{side}_eq")
+            st.checkbox(f"Reverse ({label})", key=f"{side}_reverse")
+            st.number_input(f"Kc ({label})", format="%.6f", key=f"{side}_Kc")
+            st.number_input(f"Ti (min) ({label})", format="%.6f", min_value=0.0, key=f"{side}_Ti")
+            st.number_input(f"Td (min) ({label})", format="%.6f", min_value=0.0, key=f"{side}_Td")
+            st.number_input(f"D-Filter (min) ({label})", format="%.6f", min_value=0.0, key=f"{side}_d_filter")
     with c3:
         st.subheader("Tools")
         b1, b2 = st.columns(2)
         with b1:
-            if st.button("Vorher → Nachher"):
-                st.session_state.after = dict(st.session_state.before)
+            st.button("Vorher → Nachher", on_click=cb_copy, args=("before", "after"))
         with b2:
-            if st.button("Nachher → Vorher"):
-                st.session_state.before = dict(st.session_state.after)
-
+            st.button("Nachher → Vorher", on_click=cb_copy, args=("after", "before"))
         if st.session_state.imc_last:
             st.caption(st.session_state.imc_last)
+        if st.session_state.apply_msg:
+            st.success(st.session_state.apply_msg)
+            st.session_state.apply_msg = ""
 
-# --- compute & render ---
-if do_sim:
-    # sanity
-    if abs(pv_urv - pv_lrv) < 1e-9:
-        st.error("PV URV und LRV dürfen nicht gleich sein.")
-    elif dt <= 0 or t_end <= 0:
-        st.error("dt und t_end müssen > 0 sein.")
-    else:
-        # OP0 auto option
-        if op0_auto:
-            if abs(gain) < 1e-12:
-                st.warning("Gain ist 0 → OP0 aus SP0/Gain nicht möglich. OP0 bleibt wie eingegeben.")
-            else:
-                op0 = clamp(float(sp0) / float(gain), float(op_min), float(op_max))
-
-        mode = "SP" if test_mode.startswith("SP") else "OP"
-        damp_used = float(damp) if model_type == "PT2" else 0.0
-
-        common = dict(
-            model_type=model_type,
-            gain_eu_per_op=float(gain),
-            tau_min=float(tau),
-            dead_min=float(dead),
-            damp=float(damp_used),
-            pv_lrv=float(pv_lrv),
-            pv_urv=float(pv_urv),
-            op_min=float(op_min),
-            op_max=float(op_max),
-            dt_min=float(dt),
-            t_end_min=float(t_end),
-            test_mode=mode,
-            sp0_eu=float(sp0),
-            sp_step_eu=float(sp_step),
-            op0_pct=float(op0),
-            op_step_pct=float(op_step),
-            t_step_min=float(t_step),
-        )
-
-        t1, sp1, pv1, op1 = simulate_case(
-            **common,
-            eq=st.session_state.before["eq"],
-            Kc=float(st.session_state.before["Kc"]),
-            Ti_min=float(st.session_state.before["Ti"]),
-            Td_min=float(st.session_state.before["Td"]),
-            reverse=bool(st.session_state.before["reverse"]),
-            d_filter_min=float(st.session_state.before["d_filter"]),
-        )
-        t2, sp2, pv2, op2 = simulate_case(
-            **common,
-            eq=st.session_state.after["eq"],
-            Kc=float(st.session_state.after["Kc"]),
-            Ti_min=float(st.session_state.after["Ti"]),
-            Td_min=float(st.session_state.after["Td"]),
-            reverse=bool(st.session_state.after["reverse"]),
-            d_filter_min=float(st.session_state.after["d_filter"]),
-        )
-
-        # Plots
-        pcol1, pcol2 = st.columns([1,1], gap="large")
-        with pcol1:
-            st.subheader("Trend: Vorher")
-            fig1 = make_plot(t1, sp1, pv1, op1, "PID Regler vorher", op_min, op_max)
-            st.pyplot(fig1, clear_figure=True, use_container_width=True)
-        with pcol2:
-            st.subheader("Trend: Nachher")
-            fig2 = make_plot(t2, sp2, pv2, op2, "PID Regler nachher", op_min, op_max)
-            st.pyplot(fig2, clear_figure=True, use_container_width=True)
-
-        # Metrics
-        if mode == "SP":
-            m1 = metrics_servo(t1, sp1, pv1, op1, t_step_min=float(t_step), band=0.02)
-            m2 = metrics_servo(t2, sp2, pv2, op2, t_step_min=float(t_step), band=0.02)
-            keys = ["Overshoot [%]", "Rise time [min]", "Settling time [min]", "Steady-state error [EU]",
-                    "IAE [EU·min]", "ISE [EU²·min]", "ITAE [EU·min²]", "Max OP [%]", "Min OP [%]"]
+    # --- Simulation ausführen und Ergebnis im Session-State ablegen ---
+    if do_sim:
+        if abs(pv_urv - pv_lrv) < 1e-9:
+            st.error("PV URV und LRV dürfen nicht gleich sein.")
+        elif dt <= 0 or t_end <= 0 or dt >= t_end:
+            st.error("dt und t_end müssen > 0 sein und dt < t_end.")
         else:
-            m1 = metrics_disturbance(t1, sp1, pv1, op1, t_step_min=float(t_step), band=0.02)
-            m2 = metrics_disturbance(t2, sp2, pv2, op2, t_step_min=float(t_step), band=0.02)
-            keys = ["Max deviation [EU]", "Recovery time [min]",
-                    "IAE [EU·min]", "ISE [EU²·min]", "ITAE [EU·min²]", "Max OP [%]", "Min OP [%]"]
+            op0_used = float(op0)
+            if op0_auto:
+                if abs(gain) < 1e-12:
+                    st.warning("Gain ist 0 → OP0 aus SP0/Gain nicht möglich. OP0 bleibt wie eingegeben.")
+                else:
+                    op0_used = clamp(float(sp0) / float(gain), float(op_min), float(op_max))
 
+            mode = "SP" if test_mode.startswith("SP") else "OP"
+            common = dict(
+                model_type=model_type, gain_eu_per_op=float(gain), tau_min=float(tau), dead_min=float(dead),
+                damp=float(damp) if model_type == "PT2" else 0.0,
+                pv_lrv=float(pv_lrv), pv_urv=float(pv_urv), op_min=float(op_min), op_max=float(op_max),
+                dt_min=float(dt), t_end_min=float(t_end), test_mode=mode,
+                sp0_eu=float(sp0), sp_step_eu=float(sp_step), op0_pct=op0_used, op_step_pct=float(op_step),
+                t_step_min=float(t_step),
+            )
+            results = {}
+            for side in ("before", "after"):
+                p = get_pid(side)
+                results[side] = simulate_case(
+                    **common, eq=p["eq"], Kc=float(p["Kc"]), Ti_min=float(p["Ti"]), Td_min=float(p["Td"]),
+                    reverse=bool(p["reverse"]), d_filter_min=float(p["d_filter"]),
+                )
+            metric_fn = metrics_servo if mode == "SP" else metrics_disturbance
+            st.session_state.sim = dict(
+                mode=mode, op_min=float(op_min), op_max=float(op_max),
+                model_type=model_type, tau=float(tau), dead=float(dead),
+                results=results, params={s: get_pid(s) for s in ("before", "after")},
+                metrics={s: metric_fn(*results[s], t_step_min=float(t_step), band=0.02) for s in results},
+            )
+
+    sim = st.session_state.sim
+    if sim is None:
+        st.info("Links in der Sidebar **IMC berechnen** oder **Simulieren** drücken.")
+    else:
+        pcol1, pcol2 = st.columns([1, 1], gap="large")
+        for col, side, label in ((pcol1, "before", "Vorher"), (pcol2, "after", "Nachher")):
+            with col:
+                st.subheader(f"Trend: {label}")
+                fig = make_plot(*sim["results"][side], f"PID Regler {label.lower()}", sim["op_min"], sim["op_max"])
+                st.pyplot(fig, clear_figure=True, use_container_width=True)
+                plt.close(fig)
+
+        m1, m2 = sim["metrics"]["before"], sim["metrics"]["after"]
         rows = []
-        for k in keys:
+        for k in m1:
             nd = 2 if ("OP" in k or "Overshoot" in k) else 3
             rows.append([k, fmt(m1.get(k), nd), fmt(m2.get(k), nd)])
-
         st.subheader("Kennzahlen (Vorher vs. Nachher)")
         st.table({"Kennzahl": [r[0] for r in rows],
                   "Vorher":   [r[1] for r in rows],
                   "Nachher":  [r[2] for r in rows]})
+
+        # CSV-Export der Trends
+        t_, sp_a, pv_a, op_a = sim["results"]["before"]
+        _, _, pv_b, op_b = sim["results"]["after"]
+        csv = "t_min;SP_EU;PV_vorher_EU;OP_vorher_pct;PV_nachher_EU;OP_nachher_pct\n" + "\n".join(
+            f"{a:.4f};{b:.6f};{c:.6f};{d:.4f};{e:.6f};{f:.4f}"
+            for a, b, c, d, e, f in zip(t_, sp_a, pv_a, op_a, pv_b, op_b)
+        )
+        st.download_button("Trends als CSV herunterladen", csv, file_name="pid_simulation.csv", mime="text/csv")
+
         st.subheader("Auswertung & konkrete Vorschläge (für Nachher)")
+        if sim["mode"] != "SP":
+            st.caption("Die Vorschlagsregeln sind für den SP-Sprung (Servo) ausgelegt – im Disturbance-Modus sind sie nur eingeschränkt aussagekräftig.")
+        rec_lines, suggested = suggest_pid_changes(
+            model_type=sim["model_type"], tau=sim["tau"], dead=sim["dead"],
+            after_params=sim["params"]["after"], m_after=m2,
+        )
+        st.markdown("\n".join(rec_lines))
+        a1, a2 = st.columns([1, 2])
+        with a1:
+            st.button("Vorschlag übernehmen (Nachher)", on_click=cb_apply_suggestion, args=(suggested,))
+        with a2:
+            st.caption(
+                f"Vorschlag: EQ={suggested['eq']}, Kc={suggested['Kc']:.4f}, Ti={suggested['Ti']:.3f} min, "
+                f"Td={suggested['Td']:.3f} min, D-Filter={suggested['d_filter']:.3f} min"
+            )
 
-after_params = dict(
-    eq=st.session_state.after["eq"],
-    reverse=st.session_state.after["reverse"],
-    Kc=st.session_state.after["Kc"],
-    Ti=st.session_state.after["Ti"],
-    Td=st.session_state.after["Td"],
-    d_filter=st.session_state.after["d_filter"],
-)
-
-rec_lines, suggested = suggest_pid_changes(
-    model_type=model_type,
-    tau=float(tau),
-    dead=float(dead),
-    after_params=after_params,
-    m_after=m2  # "Nachher"-Kennzahlen
-)
-
-st.markdown("\n".join(rec_lines))
-
-apply_col1, apply_col2 = st.columns([1, 2])
-with apply_col1:
-    if st.button("Vorschlag übernehmen (Nachher)"):
-        st.session_state.after["Kc"] = float(suggested["Kc"])
-        st.session_state.after["Ti"] = float(suggested["Ti"])
-        st.session_state.after["Td"] = float(suggested["Td"])
-        st.session_state.after["eq"] = str(suggested["eq"])
-        st.session_state.after["d_filter"] = float(suggested["d_filter"])
-        st.success("Vorschlag übernommen. Bitte nochmal Simulieren.")
-with apply_col2:
-    st.caption(
-        f"Vorschlag: EQ={suggested['eq']}, Kc={suggested['Kc']:.4f}, Ti={suggested['Ti']:.3f} min, "
-        f"Td={suggested['Td']:.3f} min, D-Filter={suggested['d_filter']:.3f} min"
+# =========================================================
+# Tab 2: Modell-Identifikation
+# =========================================================
+with tab_ident:
+    st.markdown(
+        "Lade die Daten eines **Sprungtests im Handbetrieb** (offener Regelkreis) als CSV hoch – "
+        "z. B. einen Export aus dem DCS-Historian. Benötigt werden Zeit, OP und PV. "
+        "Der Prozess sollte zu Beginn in Ruhe sein. Das gefittete Modell kann direkt in die Sidebar übernommen werden."
     )
-else:
-    st.info("Links in der Sidebar **IMC berechnen** oder **Simulieren** drücken.")
+    up = st.file_uploader("CSV-Datei", type=["csv", "txt"])
+    i1, i2, i3 = st.columns(3)
+    with i1:
+        sep_opt = st.selectbox("Trennzeichen", ["auto", ";", ",", "Tab"])
+    with i2:
+        dec_opt = st.selectbox("Dezimalzeichen", [".", ","])
+    with i3:
+        t_unit = st.selectbox("Zeiteinheit der Zeitspalte", ["min", "s", "h", "Zeitstempel"])
+
+    if up is not None:
+        import pandas as pd
+        try:
+            sep = {"auto": None, ";": ";", ",": ",", "Tab": "\t"}[sep_opt]
+            df = pd.read_csv(up, sep=sep, engine="python", decimal=dec_opt)
+        except Exception as ex:
+            st.error(f"CSV konnte nicht gelesen werden: {ex}")
+            df = None
+
+        if df is not None and len(df.columns) >= 3:
+            st.dataframe(df.head(10), use_container_width=True)
+            cols = list(df.columns)
+            k1, k2, k3, k4 = st.columns(4)
+            with k1:
+                c_t = st.selectbox("Zeit-Spalte", cols, index=0)
+            with k2:
+                c_op = st.selectbox("OP-Spalte (%)", cols, index=min(1, len(cols) - 1))
+            with k3:
+                c_pv = st.selectbox("PV-Spalte (EU)", cols, index=min(2, len(cols) - 1))
+            with k4:
+                id_model = st.selectbox("Modellansatz", ["PT1", "PT2", "beide vergleichen"])
+
+            if st.button("Modell identifizieren", type="primary"):
+                try:
+                    if t_unit == "Zeitstempel":
+                        ts = pd.to_datetime(df[c_t], dayfirst=True)
+                        t_min = ((ts - ts.iloc[0]).dt.total_seconds() / 60.0).to_numpy()
+                    else:
+                        t_min = pd.to_numeric(df[c_t], errors="coerce").to_numpy(float) * \
+                            {"min": 1.0, "s": 1.0 / 60.0, "h": 60.0}[t_unit]
+                    op_d = pd.to_numeric(df[c_op], errors="coerce").to_numpy(float)
+                    pv_d = pd.to_numeric(df[c_pv], errors="coerce").to_numpy(float)
+                    models = ["PT1", "PT2"] if id_model == "beide vergleichen" else [id_model]
+                    with st.spinner("Fitte Modell…"):
+                        st.session_state.ident = {m: identify_model(t_min, op_d, pv_d, m) for m in models}
+                except Exception as ex:
+                    st.session_state.ident = None
+                    st.error(f"Identifikation fehlgeschlagen: {ex}")
+        elif df is not None:
+            st.error("Die Datei braucht mindestens 3 Spalten (Zeit, OP, PV).")
+
+    ident = st.session_state.get("ident")
+    if ident:
+        fig, ax = plt.subplots(figsize=(13.5, 5.5), dpi=150)
+        first = next(iter(ident.values()))
+        ax.plot(first["t"], first["pv_meas"], label="PV gemessen", linewidth=3.0, color="black", alpha=0.6)
+        for m, res in ident.items():
+            ax.plot(res["t"], res["pv_fit"], "--", linewidth=2.0, label=f"{m}-Modell (R²={res['r2']:.4f})")
+        ax.set_xlabel("t [min]"); ax.set_ylabel("PV [EU]"); ax.grid(True, alpha=0.3)
+        ax2 = ax.twinx()
+        ax2.plot(first["t"], first["op"], color="green", linewidth=1.5, label="OP [%]")
+        ax2.set_ylabel("OP [%]")
+        h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
+        ax.legend(h1 + h2, l1 + l2, loc="best")
+        st.pyplot(fig, clear_figure=True, use_container_width=True)
+        plt.close(fig)
+
+        rcols = st.columns(len(ident))
+        for col, (m, res) in zip(rcols, ident.items()):
+            with col:
+                st.markdown(f"**{m}-Modell**")
+                lines = [f"- Gain: **{res['gain']:.4f} EU/%OP**",
+                         f"- Tau: **{res['tau']:.3f} min**",
+                         f"- Totzeit: **{res['dead']:.3f} min**"]
+                if m == "PT2":
+                    lines.append(f"- Dämpfung ζ: **{res['damp']:.3f}**")
+                    if res["damp"] > 1.0:
+                        r = np.sqrt(res["damp"] ** 2 - 1.0)
+                        T1, T2 = res["tau"] * (res["damp"] + r), res["tau"] * (res["damp"] - r)
+                        lines.append(f"- entspricht 2 Verzögerungen: T1={T1:.3f} min, T2={T2:.3f} min")
+                        if T2 < 0.05 * T1:
+                            lines.append("- ζ ≫ 1 → Prozess ist praktisch **PT1** (PT1-Modell verwenden)")
+                lines.append(f"- Fit-Güte R²: **{res['r2']:.4f}**")
+                st.markdown("\n".join(lines))
+                if res["r2"] < 0.9:
+                    st.warning("Fit eher schlecht – Daten prüfen (Störungen, Rauschen, kein sauberer Sprung?).")
+                st.button(f"{m}-Modell in Sidebar übernehmen", key=f"apply_{m}",
+                          on_click=cb_apply_ident, args=(res, m))
