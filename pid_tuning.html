@@ -7,174 +7,207 @@
 <style>
 :root{
   --bg:#f4f6f8; --panel:#fff; --line:#dde2e8; --text:#1c2530; --muted:#68727e;
-  --accent:#1f6feb; --accent-soft:#e8f0fe; --good:#127a3a; --bad:#c0392b;
-  --c-sp:#7a8591; --c-pv:#1f6feb; --c-op:#1a8f3c; --c-fit1:#e8590c; --c-fit2:#9c36b5;
+  --accent:#1f6feb; --accent-soft:#e8f0fe; --good:#127a3a; --bad:#c0392b; --warn:#b26a00;
+  --c-b:#e8590c; --c-a:#1f6feb;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0}
 body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header{display:flex;align-items:center;gap:16px;padding:9px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
 header h1{font-size:17px;margin:0;font-weight:650}
 header .sub{color:var(--muted);font-size:12px}
 .tabs{display:flex;gap:4px;margin-left:auto}
 .tab{border:1px solid transparent;background:none;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit;color:var(--muted)}
 .tab.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100% - 52px)}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:6px 16px 24px;overflow:auto}
-main{padding:18px 22px 40px;min-width:0}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;font-weight:650}
-h3{font-size:15px;margin:0 0 10px}
-.f{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;margin:5px 0}
-.f span{font-size:13px}
+.hdr-tools{display:flex;gap:6px}
+.hdr-tools button{padding:5px 9px;font-size:12px}
+main{padding:16px 20px 40px}
+.tune{display:grid;grid-template-columns:420px minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px;font-weight:650}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;flex:none}
+.step .sub{font-weight:400;color:var(--muted);font-size:12px}
+.step .right{margin-left:auto;font-weight:400}
+h3{font-size:14px;margin:0 0 8px}
+h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px;font-weight:650}
+.f{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:8px;margin:5px 0}
+.f > span{font-size:13px}
+.f small{color:var(--muted);font-size:11px;display:block;line-height:1.2}
 .f.chk{grid-template-columns:auto 1fr}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.pair .f{grid-template-columns:1fr 90px}
+.f:has(select){grid-template-columns:auto minmax(130px,1fr)}
 input[type=text],select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:5px;font:inherit;background:#fff;color:inherit}
 input[type=text]{text-align:right;font-variant-numeric:tabular-nums}
 input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
 input.bad{border-color:var(--bad);background:#fdecea}
-input:disabled,select:disabled{opacity:.45}
-.hint{font-size:12px;color:var(--muted);margin:2px 0 6px}
+input[type=range]{width:100%;margin:0 0 4px;accent-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin:4px 0}
 button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:inherit}
 button:hover{border-color:#b7c0ca}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.primary:hover{filter:brightness(1.07)}
+button.link{border:none;background:none;color:var(--accent);padding:0;text-decoration:underline}
+button.small{padding:3px 8px;font-size:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pid .f{grid-template-columns:1fr 120px}
-.pid .f.chk,.f.chk{grid-template-columns:auto 1fr}
-.wide .f{grid-template-columns:auto minmax(150px,1fr)}
-.badge{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-canvas.chart{width:100%;height:340px;display:block}
-.msg{padding:9px 12px;border-radius:6px;margin:0 0 12px;font-size:13px}
+.imc{background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px}
+.imc .row > *{flex:none}
+.imc select{width:auto}
+.imc input{width:72px}
+details.adv{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+details.adv summary{cursor:pointer;font-weight:600}
+.testbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.testbar label{display:flex;gap:6px;align-items:center;font-size:13px}
+.testbar input{width:70px}
+.testbar select{width:auto}
+canvas.chart{width:100%;display:block}
+#chartPV{height:330px} #chartOP{height:170px}
+.msg{padding:8px 12px;border-radius:6px;margin:6px 0;font-size:13px}
 .msg.err{background:#fdecea;color:var(--bad);border:1px solid #f5c2bd}
+.msg.warn{background:#fff4e0;color:#8a5200;border:1px solid #f3d19c}
 .msg.ok{background:#e9f7ef;color:var(--good);border:1px solid #bfe5cc}
 .msg.info{background:var(--accent-soft);color:#174ea6;border:1px solid #c6d8fb}
+.verdicts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.verdict{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+.verdict .sw{width:14px;height:4px;border-radius:2px}
+.pill{border-radius:20px;padding:1px 9px;font-weight:600;font-size:12px}
+.pill.good{background:#e3f4e9;color:var(--good)} .pill.warn{background:#fff1d6;color:var(--warn)} .pill.bad{background:#fde4e1;color:var(--bad)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{font-size:12px;color:var(--muted);font-weight:600}
-td.better{color:var(--good);font-weight:600}
-td.worse{color:var(--bad);font-weight:600}
-.sugg ul{margin:6px 0 10px;padding-left:20px}
-.sugg li{margin:3px 0}
-.sugg li ul{margin:2px 0}
+td.better{color:var(--good);font-weight:600} td.worse{color:var(--bad);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.sugg ul{margin:6px 0 10px;padding-left:20px} .sugg li{margin:3px 0} .sugg li ul{margin:2px 0}
 .caption{font-size:12px;color:var(--muted)}
-.section{margin-top:16px}
+.section{margin-top:14px}
 .preview{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px}
 .preview table td,.preview table th{padding:3px 8px;font-size:12px}
 .hidden{display:none!important}
 .kv{margin:0;padding:0;list-style:none}
-.kv li{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+.kv li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
 .kv b{font-variant-numeric:tabular-nums}
-@media (max-width:1100px){.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
-@media (max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:none;border-bottom:1px solid var(--line)}.grid3{grid-template-columns:1fr}}
-@media print{aside,header .tabs,button{display:none!important}.layout{display:block}}
+.badge{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.wide .f{grid-template-columns:auto minmax(150px,1fr)}
+details.more summary{cursor:pointer;font-size:13px;color:var(--accent);margin-top:8px}
+@media (max-width:1150px){.tune{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.grid2,.grid3,.pair{grid-template-columns:1fr}}
+@media print{header .tabs,header .hdr-tools,button,input[type=range],details.adv{display:none!important}.tune{grid-template-columns:1fr}body{background:#fff}}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>PID Tuning Simulator</h1>
-    <div class="sub">Honeywell EqA–EqE · PT1/PT2 + Totzeit · läuft komplett offline im Browser</div>
+    <div class="sub">Honeywell Experion · PT1 / PT2 / integrierend · läuft komplett offline</div>
   </div>
   <nav class="tabs">
     <button class="tab active" data-tab="tune">Regler-Tuning</button>
     <button class="tab" data-tab="ident">Modell aus Sprungtest</button>
     <button class="tab" data-tab="help">Hilfe</button>
   </nav>
+  <div class="hdr-tools">
+    <button id="btnExport" title="Alle Eingaben als Datei speichern (z. B. zum Mitnehmen)">Exportieren</button>
+    <button id="btnImport" title="Eingaben aus Datei laden">Importieren</button>
+    <button id="btnReset" title="Alle Eingaben auf Standardwerte">Zurücksetzen</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  </div>
 </header>
 
-<div class="layout">
-<aside>
-  <h2>Prozess (dmcplus)</h2>
-  <label class="f"><span>Modell</span><select id="model"><option>PT1</option><option>PT2</option></select></label>
-  <label class="f"><span>Gain (EU/%OP)</span><input type="text" inputmode="decimal" id="gain"></label>
-  <label class="f"><span>Tau (min)</span><input type="text" inputmode="decimal" id="tau"></label>
-  <label class="f"><span>Totzeit (min)</span><input type="text" inputmode="decimal" id="dead"></label>
-  <label class="f"><span>Dämpfung ζ (PT2)</span><input type="text" inputmode="decimal" id="damp"></label>
-
-  <h2>Ranges (DCS)</h2>
-  <label class="f"><span>PV LRV (EU)</span><input type="text" inputmode="decimal" id="lrv"></label>
-  <label class="f"><span>PV URV (EU)</span><input type="text" inputmode="decimal" id="urv"></label>
-  <label class="f"><span>OP Min (%)</span><input type="text" inputmode="decimal" id="opmin"></label>
-  <label class="f"><span>OP Max (%)</span><input type="text" inputmode="decimal" id="opmax"></label>
-
-  <h2>Arbeitspunkt</h2>
-  <label class="f"><span>SP0 (EU)</span><input type="text" inputmode="decimal" id="sp0"></label>
-  <label class="f"><span>OP0 (%)</span><input type="text" inputmode="decimal" id="op0"></label>
-  <label class="f chk"><input type="checkbox" id="op0auto"><span>OP0 aus SP0/Gain schätzen</span></label>
-  <div class="hint" id="op0info"></div>
-
-  <h2>Test</h2>
-  <label class="f"><span>Modus</span><select id="mode"><option value="SP">SP-Sprung (Führung)</option><option value="OP">OP-Störung</option></select></label>
-  <label class="f"><span id="stepLabel">SP-Sprung (EU)</span><input type="text" inputmode="decimal" id="step"></label>
-  <label class="f"><span>Sprung bei t (min)</span><input type="text" inputmode="decimal" id="tstep"></label>
-
-  <h2>Simulation</h2>
-  <label class="f"><span>dt (min)</span><input type="text" inputmode="decimal" id="dt"></label>
-  <label class="f"><span>Dauer (min)</span><input type="text" inputmode="decimal" id="tend"></label>
-
-  <h2>IMC-Tuning → Nachher</h2>
-  <label class="f"><span>Aggressivität</span><select id="imcMode"><option value="conservative">konservativ</option><option value="normal">normal</option><option value="aggressive">aggressiv</option></select></label>
-  <label class="f"><span>Reglertyp</span><select id="imcCtrl"><option>PI</option><option>PID</option></select></label>
-  <div class="row" style="margin-top:8px"><button class="primary" id="btnImc">IMC berechnen</button></div>
-  <div class="hint" id="imcInfo"></div>
-
-  <h2>Einstellungen</h2>
-  <div class="hint">Werden automatisch in diesem Browser gespeichert.</div>
-  <div class="row">
-    <button id="btnExport" title="Alle Einstellungen als Datei speichern">Exportieren</button>
-    <button id="btnImport" title="Einstellungen aus Datei laden">Importieren</button>
-    <button id="btnReset">Zurücksetzen</button>
-  </div>
-  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-</aside>
-
 <main>
-<!-- ===================== TUNING ===================== -->
+<!-- ===================================================== TUNING -->
 <section id="tab-tune">
-  <div id="simMsg"></div>
-  <div class="grid3">
-    <div class="card pid" id="pid-b"></div>
-    <div class="card pid" id="pid-a"></div>
+<div class="tune">
+  <div class="col">
+    <!-- ① Prozess -->
     <div class="card">
-      <h3>Werkzeuge</h3>
-      <div class="row">
-        <button id="btnB2A">Vorher → Nachher</button>
-        <button id="btnA2B">Nachher → Vorher</button>
+      <div class="step"><span class="num">1</span>Prozessmodell <button class="link right small" id="goIdent">aus Sprungtest bestimmen →</button></div>
+      <label class="f"><span>Modelltyp</span>
+        <select id="model">
+          <option value="PT1">PT1 – mit Ausgleich</option>
+          <option value="PT2">PT2 – mit Ausgleich, 2. Ordnung</option>
+          <option value="INT">Integrierend (z. B. Füllstand)</option>
+        </select></label>
+      <label class="f"><span id="lblGain">Gain<small>EU pro %OP</small></span><input type="text" inputmode="decimal" id="gain"></label>
+      <label class="f"><span id="lblTau">Zeitkonstante τ<small>min</small></span><input type="text" inputmode="decimal" id="tau"></label>
+      <label class="f"><span>Totzeit θ<small>min</small></span><input type="text" inputmode="decimal" id="dead"></label>
+      <label class="f" id="rowDamp"><span>Dämpfung ζ<small>1 = aperiodisch</small></span><input type="text" inputmode="decimal" id="damp"></label>
+      <div class="pair">
+        <label class="f"><span>PVEULO<small>EU</small></span><input type="text" inputmode="decimal" id="lrv"></label>
+        <label class="f"><span>PVEUHI<small>EU</small></span><input type="text" inputmode="decimal" id="urv"></label>
       </div>
-      <div class="row" style="margin-top:8px">
-        <button id="btnCsv">Trends als CSV</button>
-        <button onclick="window.print()">Drucken / PDF</button>
-      </div>
-      <p class="caption" style="margin-top:12px">Die Simulation läuft automatisch bei jeder Änderung.
-        Fahre mit der Maus über die Diagramme, um Werte abzulesen.</p>
-      <label class="f chk"><input type="checkbox" id="sameScale" checked><span>Gleiche Achsenskalierung vorher/nachher</span></label>
+      <div class="hint">Der PV-Bereich wird gebraucht, weil Experion K in %/% rechnet.</div>
     </div>
+
+    <!-- ② Aktueller Regler -->
+    <div class="card" id="pid-b"></div>
+
+    <!-- ③ Neues Tuning -->
+    <div class="card" id="pid-a"></div>
+
+    <!-- Erweitert -->
+    <details class="adv" id="advanced">
+      <summary>Erweiterte Einstellungen</summary>
+      <h4>Regler-Algorithmus</h4>
+      <label class="f"><span>PID-Form</span>
+        <select id="form"><option value="interactive">Interaktiv (Experion/TDC)</option><option value="ideal">Ideal (parallel)</option></select></label>
+      <label class="f"><span>D-Filter α<small>Filterzeit = α·T2</small></span><input type="text" inputmode="decimal" id="alpha"></label>
+      <div class="hint">Annahme: interaktive Form mit α = 1/16 (wie TDC 3000). Bitte mit der Experion-Doku abgleichen. Bei PI-Reglern (T2 = 0) spielt beides keine Rolle.</div>
+      <h4>Arbeitspunkt &amp; Grenzen</h4>
+      <div class="pair">
+        <label class="f"><span>SP/PV<small>EU</small></span><input type="text" inputmode="decimal" id="sp0"></label>
+        <label class="f"><span>OP<small>%</small></span><input type="text" inputmode="decimal" id="op0"></label>
+        <label class="f"><span>OP min<small>%</small></span><input type="text" inputmode="decimal" id="opmin"></label>
+        <label class="f"><span>OP max<small>%</small></span><input type="text" inputmode="decimal" id="opmax"></label>
+      </div>
+      <h4>Robustheitsprüfung</h4>
+      <label class="f chk"><input type="checkbox" id="robOn"><span>Auch mit Modellfehlern simulieren (Band im Diagramm)</span></label>
+      <div class="pair">
+        <label class="f"><span>Gain ±<small>%</small></span><input type="text" inputmode="decimal" id="uncG"></label>
+        <label class="f"><span>τ ±<small>%</small></span><input type="text" inputmode="decimal" id="uncT"></label>
+        <label class="f"><span>Totzeit +<small>%</small></span><input type="text" inputmode="decimal" id="uncD"></label>
+        <label class="f"><span>dt<small>min</small></span><input type="text" inputmode="decimal" id="dt"></label>
+      </div>
+    </details>
   </div>
 
-  <div class="grid2 section">
-    <div class="card"><h3>Trend: Vorher</h3><canvas class="chart" id="chartB"></canvas></div>
-    <div class="card"><h3>Trend: Nachher</h3><canvas class="chart" id="chartA"></canvas></div>
-  </div>
-
-  <div class="grid2 section">
+  <!-- ④ Vergleich -->
+  <div class="col">
     <div class="card">
-      <h3>Kennzahlen</h3>
-      <table id="metrics"></table>
-      <p class="caption" style="margin-top:8px">Grün/rot: Nachher besser/schlechter als Vorher.</p>
+      <div class="step"><span class="num">4</span>Vergleich <span class="sub">rechnet bei jeder Änderung neu</span>
+        <span class="right row"><button class="small" id="btnCsv">CSV</button><button class="small" onclick="window.print()">Drucken</button></span></div>
+      <div class="testbar">
+        <label>Test <select id="mode"><option value="SP">Sollwertsprung</option><option value="OP">Laststörung</option></select></label>
+        <label><span id="lblStep">Sprung (EU)</span> <input type="text" inputmode="decimal" id="step"></label>
+        <label>bei <input type="text" inputmode="decimal" id="tstep"> min</label>
+        <label>Dauer <input type="text" inputmode="decimal" id="tend"> min</label>
+      </div>
+      <div id="simMsg"></div>
+      <div class="verdicts" id="verdicts"></div>
+      <canvas class="chart" id="chartPV"></canvas>
+      <canvas class="chart" id="chartOP"></canvas>
     </div>
-    <div class="card sugg">
-      <h3>Auswertung &amp; Vorschläge für „Nachher“</h3>
-      <div id="sugg"></div>
-      <div class="row"><button class="primary" id="btnApplySugg">Vorschlag übernehmen</button></div>
-      <p class="caption" id="suggCaption"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Kennzahlen</h3>
+        <table id="metrics"></table>
+        <details class="more"><summary>Weitere Kennzahlen</summary><table id="metricsMore"></table></details>
+        <p class="caption">Grün/rot: Neu besser/schlechter als aktuell.</p>
+      </div>
+      <div class="card sugg">
+        <h3>Auswertung &amp; Vorschläge für „Neues Tuning“</h3>
+        <div id="sugg"></div>
+        <div class="row"><button class="primary" id="btnApplySugg">Vorschlag übernehmen</button></div>
+        <p class="caption" id="suggCaption"></p>
+      </div>
     </div>
   </div>
+</div>
 </section>
 
-<!-- ===================== IDENTIFIKATION ===================== -->
+<!-- ===================================================== IDENTIFIKATION -->
 <section id="tab-ident" class="hidden">
   <div class="card">
     <h3>Prozessmodell aus Sprungtest identifizieren</h3>
@@ -183,7 +216,8 @@ td.worse{color:var(--bad);font-weight:600}
       Die Daten verlassen deinen Rechner nicht.</p>
     <div class="row">
       <input type="file" id="csvFile" accept=".csv,.txt,text/csv">
-      <button id="btnDemo">Beispieldaten laden</button>
+      <button id="btnDemo">Beispiel: Temperatur</button>
+      <button id="btnDemoInt">Beispiel: Füllstand</button>
     </div>
     <div class="grid3 section wide">
       <label class="f"><span>Trennzeichen</span><select id="csvSep"><option value="auto">automatisch</option><option value=";">;</option><option value=",">,</option><option value="\t">Tab</option></select></label>
@@ -191,7 +225,6 @@ td.worse{color:var(--bad);font-weight:600}
       <label class="f"><span>Zeitspalte in</span><select id="csvTime"><option value="auto">automatisch</option><option value="min">Minuten</option><option value="s">Sekunden</option><option value="h">Stunden</option><option value="ts">Zeitstempel</option></select></label>
     </div>
   </div>
-
   <div id="identSetup" class="card section hidden">
     <div id="identInfo" class="caption"></div>
     <div class="preview section" id="preview"></div>
@@ -201,64 +234,73 @@ td.worse{color:var(--bad);font-weight:600}
       <label class="f"><span>PV-Spalte (EU)</span><select id="colPv"></select></label>
     </div>
     <div class="row section">
-      <label class="f" style="grid-template-columns:auto 210px"><span>Modellansatz</span>
-        <select id="identModel"><option value="both">PT1 und PT2 vergleichen</option><option>PT1</option><option>PT2</option></select></label>
+      <label class="f" style="grid-template-columns:auto 270px"><span>Modellansatz</span>
+        <select id="identModel"><option value="all">alle vergleichen (PT1, PT2, integrierend)</option><option value="PT1">PT1</option><option value="PT2">PT2</option><option value="INT">integrierend</option></select></label>
       <button class="primary" id="btnIdent">Modell identifizieren</button>
     </div>
   </div>
-
   <div id="identMsg" class="section"></div>
   <div id="identResult" class="hidden">
     <div class="card section"><h3>Messung vs. Modell</h3><canvas class="chart" id="chartIdent" style="height:380px"></canvas></div>
-    <div class="grid2 section" id="identCards"></div>
+    <div class="grid3 section" id="identCards"></div>
   </div>
 </section>
 
-<!-- ===================== HILFE ===================== -->
+<!-- ===================================================== HILFE -->
 <section id="tab-help" class="hidden">
-  <div class="card" style="max-width:900px">
-    <h3>Kurzanleitung</h3>
+  <div class="card" style="max-width:920px">
+    <h3>Ablauf</h3>
     <ol>
-      <li><b>Prozessmodell</b> links eintragen (Gain, Tau, Totzeit wie in DMCplus) – oder im Tab
-        <i>Modell aus Sprungtest</i> aus Messdaten bestimmen lassen.</li>
-      <li><b>PID vorher</b>: die aktuell im DCS eingestellten Parameter.</li>
-      <li><b>PID nachher</b>: neue Parameter testen – von Hand, per <i>IMC berechnen</i> oder per <i>Vorschlag übernehmen</i>.</li>
-      <li>Diagramme und Kennzahlen vergleichen. Alles wird sofort neu gerechnet.</li>
+      <li><b>Prozessmodell</b> eintragen (wie in DMCplus) oder im Tab <i>Modell aus Sprungtest</i> aus Messdaten bestimmen.</li>
+      <li><b>Aktueller Regler</b>: die im Experion eingestellten Werte (CTLEQN, CTLACTN, K, T1, T2).</li>
+      <li><b>Neues Tuning</b>: per Schieberegler, per <i>IMC-Tuning</i> oder per <i>Vorschlag übernehmen</i>.</li>
+      <li><b>Vergleich</b>: Trends, Gesamturteil, Kennzahlen. Das blaue Band zeigt, wie sich das neue Tuning verhält,
+        wenn das Modell nicht genau stimmt (Gain, τ und Totzeit variiert).</li>
     </ol>
-    <h3>Modell</h3>
+    <h3>Prozessmodelle</h3>
     <ul>
-      <li>PT1: τ·dPV/dt + PV = K·OP(t−θ)</li>
-      <li>PT2: τ²·PV'' + 2ζτ·PV' + PV = K·OP(t−θ) (wie Aspen/DMCplus Second Order)</li>
-      <li>Gain in EU/%OP. Der Regler rechnet intern in % des PV-Bereichs (LRV…URV), wie im DCS.</li>
+      <li><b>PT1</b>: τ·PV' + PV = K·OP(t−θ)</li>
+      <li><b>PT2</b>: τ²·PV'' + 2ζτ·PV' + PV = K·OP(t−θ) (Aspen/DMCplus Second Order)</li>
+      <li><b>Integrierend</b>: PV' = Ki·OP(t−θ), optional mit Verzögerung τ. Ki in EU/min pro %OP, d. h. um wie viel EU pro Minute
+        die PV steigt, wenn der OP um 1 % vom Gleichgewicht abweicht. Typisch für Füllstände.</li>
     </ul>
-    <h3>Regler (Honeywell-Gleichungen)</h3>
+    <h3>Regler (Experion PID-Block)</h3>
     <ul>
-      <li><b>EqA</b>: P, I, D auf Regelabweichung</li>
-      <li><b>EqB</b>: P, I auf Regelabweichung, D auf PV</li>
-      <li><b>EqC</b>: I auf Regelabweichung, P und D auf PV (kein Sprung bei SP-Änderung)</li>
-      <li><b>EqD</b>: nur I</li>
-      <li><b>EqE</b>: nur P</li>
-      <li>Ti und Td in Minuten, Kc in %OP/%PV. <i>Reverse</i> kehrt die Wirkrichtung um.</li>
+      <li><b>CTLACTN</b> – Wirkrichtung wie im DCS: <b>REVERSE</b> = PV steigt → OP sinkt (richtig bei positivem Prozess-Gain,
+        z. B. Heizventil → Temperatur). <b>DIRECT</b> = PV steigt → OP steigt (z. B. Ablaufventil → Füllstand).
+        Das Tool warnt, wenn die Wirkrichtung nicht zum Prozess passt.</li>
+      <li><b>CTLEQN</b>: EqA = P, I, D auf Regelabweichung · EqB = D auf PV · EqC = P und D auf PV (kein Sprung im OP bei SP-Änderung) ·
+        EqD = nur I · EqE = nur P.</li>
+      <li><b>K</b> in %/% (bezogen auf PV-Bereich und OP 0–100 %), <b>T1</b> Nachstellzeit in min, <b>T2</b> Vorhaltzeit in min.</li>
+      <li><b>Interaktive Form</b> (Annahme für Experion): OP = K·(1 + 1/(T1·s))·(1 + T2·s)/(1 + α·T2·s)·e.
+        <b>Ideale Form</b>: OP = K·(1 + 1/(Ti·s) + Td·s/(1 + α·Td·s))·e. Ohne D-Anteil sind beide gleich.</li>
+      <li>Umrechnung ideal → interaktiv: f = √(1 − 4·Td/Ti), K = Kc/2·(1+f), T1 = Ti/2·(1+f), T2 = Ti/2·(1−f) (nur möglich bei Ti ≥ 4·Td).</li>
       <li>Anti-Windup: Der I-Anteil läuft nicht über die OP-Grenzen hinaus.</li>
     </ul>
-    <h3>IMC-Tuning</h3>
+    <h3>IMC/SIMC-Tuning</h3>
     <ul>
-      <li>λ (Zielzeitkonstante): konservativ = 3τ, normal = max(2τ, 2θ), aggressiv = τ</li>
-      <li>PT1: Kc = τ/(K(λ+θ)), Ti = τ</li>
-      <li>PT2 PID: Kc = 2ζτ/(K(λ+θ)), Ti = 2ζτ, Td = τ/(2ζ); PI bei ζ ≥ 1 nach SIMC-Half-Rule</li>
+      <li>λ ist die gewünschte Zeitkonstante des geschlossenen Kreises: größer = ruhiger und robuster, kleiner = schneller.</li>
+      <li>PT1: K = τ/(k·(λ+θ)), T1 = τ</li>
+      <li>PT2 (ζ ≥ 1, zwei Zeitkonstanten τ1 ≥ τ2): PID K = τ1/(k·(λ+θ)), T1 = τ1, T2 = τ2; PI nach SIMC-Half-Rule</li>
+      <li>Integrierend: K = 1/(ki·(λ+θ)), T1 = 4·(λ+θ), bei PID T2 = τ. Für Füllstände, die nur puffern sollen, bewusst großes λ wählen.</li>
+      <li>k bzw. ki wird dafür in % PV-Bereich pro %OP umgerechnet.</li>
+    </ul>
+    <h3>Kennzahlen &amp; Urteil</h3>
+    <ul>
+      <li><b>Ventilweg</b>: Summe aller OP-Bewegungen – hoch heißt unruhiges Ventil (Verschleiß).</li>
+      <li><b>Worst Case</b>: schlechtestes Ergebnis aller Modellvarianten (Gain ±, τ ±, Totzeit +).</li>
+      <li>Urteil: <span class="pill good">ausgewogen</span> <span class="pill warn">aggressiv / träge / knapp robust</span>
+        <span class="pill bad">nicht robust / instabil</span></li>
     </ul>
     <h3>CSV für die Identifikation</h3>
-    <p>Beispiel (deutsches Excel-Format):</p>
     <pre style="background:#f4f6f8;padding:8px;border-radius:6px">Zeit;OP;PV
 28.11.2026 14:00:00;50,0;100,02
 28.11.2026 14:00:06;50,0;100,04
-28.11.2026 14:00:12;55,0;100,03
 ...</pre>
-    <p>Trennzeichen, Dezimalzeichen und Zeitformat werden automatisch erkannt, können aber auch fest eingestellt werden.</p>
+    <p>Trennzeichen, Dezimalzeichen und Zeitformat werden automatisch erkannt.</p>
   </div>
 </section>
 </main>
-</div>
 
 <script>
 'use strict';
@@ -267,8 +309,8 @@ td.worse{color:var(--bad);font-weight:600}
    ========================================================= */
 const $ = id => document.getElementById(id);
 const clamp = (x, lo, hi) => x < lo ? lo : (x > hi ? hi : x);
-const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
-function euToPct(x, lrv, urv) { let s = urv - lrv; if (Math.abs(s) < 1e-12) s = 1; return 100 * (x - lrv) / s; }
+const mean = a => { let s = 0; for (const v of a) s += v; return s / a.length; };
+const pctOf = (x, lrv, urv) => 100 * (x - lrv) / ((urv - lrv) || 1);
 function parseNum(str) {
   if (typeof str === 'number') return str;
   const s = String(str).trim().replace(/\s/g, '').replace(',', '.');
@@ -279,135 +321,135 @@ function fmt(x, nd = 3) {
   if (x === null || x === undefined || !isFinite(x)) return '—';
   return x.toLocaleString('de-DE', { minimumFractionDigits: nd, maximumFractionDigits: nd, useGrouping: false });
 }
-function fmtIn(x) {
+function fmtIn(x, sig = 5) {
   if (!isFinite(x)) return '';
-  const v = (x !== 0 && Math.abs(x) < 1e-4) ? x.toExponential(3) : String(+x.toPrecision(5));
+  const v = (x !== 0 && Math.abs(x) < 1e-4) ? x.toExponential(3) : String(+x.toPrecision(sig));
   return v.replace('.', ',');
 }
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function download(name, text, mime) {
-  const blob = new Blob([text], { type: mime });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function msg(el, kind, text) { el.innerHTML = text ? `<div class="msg ${kind}">${text}</div>` : ''; }
+function msg(el, kind, html) { el.innerHTML = html ? `<div class="msg ${kind}">${html}</div>` : ''; }
 
 /* =========================================================
-   Prozessmodelle (exakt ZOH-diskretisiert) + Totzeit
+   Prozessmodelle – exakt ZOH-diskretisiert, in Abweichungsgrößen
    ========================================================= */
-function eye(n) { return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 1 : 0)); }
 function mmul(A, B) {
   const n = A.length, m = B[0].length, p = B.length, C = [];
   for (let i = 0; i < n; i++) { C.push(new Array(m).fill(0)); for (let k = 0; k < p; k++) for (let j = 0; j < m; j++) C[i][j] += A[i][k] * B[k][j]; }
   return C;
 }
 function expm(A) {
-  const n = A.length;
-  let nrm = 0; for (const r of A) nrm = Math.max(nrm, r.reduce((s, v) => s + Math.abs(v), 0));
+  const n = A.length; let nrm = 0;
+  for (const r of A) nrm = Math.max(nrm, r.reduce((s, v) => s + Math.abs(v), 0));
   const s = nrm > 0 ? Math.max(0, Math.ceil(Math.log2(nrm)) + 1) : 0, f = Math.pow(2, -s);
   const As = A.map(r => r.map(v => v * f));
-  let E = eye(n), T = eye(n);
+  let E = A.map((r, i) => r.map((_, j) => i === j ? 1 : 0)), T = E.map(r => r.slice());
   for (let k = 1; k < 20; k++) { T = mmul(T, As).map(r => r.map(v => v / k)); E = E.map((r, i) => r.map((v, j) => v + T[i][j])); }
   for (let i = 0; i < s; i++) E = mmul(E, E);
   return E;
 }
+/* Typen: PT1, PT2, INT (Integrator, optional mit Verzögerung τ). Zustand x[0] = PV-Abweichung. */
 function discretize(type, K, tau, damp, dt) {
-  tau = Math.max(tau, 1e-9);
-  if (type === 'PT1') { const a = Math.exp(-dt / tau); return { Ad: [[a]], Bd: [K * (1 - a)] }; }
-  const z = Math.max(damp, 1e-6);
-  const A = [[0, 1], [-1 / (tau * tau), -2 * z / tau]], B = [0, K / (tau * tau)];
-  const Ad = expm(A.map(r => r.map(v => v * dt)));
-  const v = [(Ad[0][0] - 1) * B[0] + Ad[0][1] * B[1], Ad[1][0] * B[0] + (Ad[1][1] - 1) * B[1]];
-  const det = A[0][0] * A[1][1] - A[0][1] * A[1][0];
-  return { Ad, Bd: [(A[1][1] * v[0] - A[0][1] * v[1]) / det, (-A[1][0] * v[0] + A[0][0] * v[1]) / det] };
+  let A, B;
+  if (type === 'PT1') { tau = Math.max(tau, 1e-9); A = [[-1 / tau]]; B = [K / tau]; }
+  else if (type === 'PT2') { tau = Math.max(tau, 1e-9); const z = Math.max(damp, 1e-6); A = [[0, 1], [-1 / (tau * tau), -2 * z / tau]]; B = [0, K / (tau * tau)]; }
+  else if (!(tau > 1e-3 * dt)) { A = [[0]]; B = [K]; }
+  else { A = [[0, K], [0, -1 / tau]]; B = [0, 1 / tau]; }
+  const n = A.length;   // Augmentierte Matrix: exp([[A,B],[0,0]]·dt) liefert Ad und Bd (auch für singuläres A)
+  const M = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => i < n ? (j < n ? A[i][j] : B[i]) * dt : 0));
+  const E = expm(M);
+  return { Ad: E.slice(0, n).map(r => r.slice(0, n)), Bd: E.slice(0, n).map(r => r[n]) };
 }
 function lsimStep(Ad, Bd, x, u) {
   if (x.length === 1) { x[0] = Ad[0][0] * x[0] + Bd[0] * u; return; }
-  const x0 = Ad[0][0] * x[0] + Ad[0][1] * x[1] + Bd[0] * u;
-  const x1 = Ad[1][0] * x[0] + Ad[1][1] * x[1] + Bd[1] * u;
+  const x0 = Ad[0][0] * x[0] + Ad[0][1] * x[1] + Bd[0] * u, x1 = Ad[1][0] * x[0] + Ad[1][1] * x[1] + Bd[1] * u;
   x[0] = x0; x[1] = x1;
 }
-class DeadTime {
-  constructor(deadMin, dtMin, init) {
-    this.n = Math.round(Math.max(deadMin, 0) / Math.max(dtMin, 1e-12));
-    this.buf = new Float64Array(this.n).fill(init); this.i = 0;
+class Process {
+  constructor(type, K, tau, dead, damp, dt) {
+    const d = discretize(type, K, tau, damp, dt); this.Ad = d.Ad; this.Bd = d.Bd; this.x = new Array(d.Ad.length).fill(0);
+    this.n = Math.round(Math.max(dead, 0) / dt); this.buf = new Float64Array(Math.max(this.n, 1)); this.i = 0;
   }
   step(u) {
-    if (this.n <= 0) return u;
-    const out = this.buf[this.i]; this.buf[this.i] = u; this.i = (this.i + 1) % this.n; return out;
+    let ud = u;
+    if (this.n > 0) { ud = this.buf[this.i]; this.buf[this.i] = u; this.i = (this.i + 1) % this.n; }
+    lsimStep(this.Ad, this.Bd, this.x, ud); return this.x[0];
   }
-}
-class Process {
-  constructor(type, K, tau, dead, damp, dt, y0, u0) {
-    const d = discretize(type, K, tau, damp, dt); this.Ad = d.Ad; this.Bd = d.Bd;
-    this.x = type === 'PT1' ? [y0] : [y0, 0];
-    this.delay = new DeadTime(dead, dt, u0);
-  }
-  step(u) { lsimStep(this.Ad, this.Bd, this.x, this.delay.step(u)); return this.x[0]; }
 }
 
 /* =========================================================
-   Honeywell EqA..EqE PID (Minuten, PV in %), Ausgang = ΔOP um OP0
+   Experion PID (CTLEQN EqA..EqE, CTLACTN, interaktive oder ideale Form)
+   Signale in % (PV bezogen auf PVEULO..PVEUHI), Ausgang = ΔOP in %
    ========================================================= */
-class HoneywellPID {
-  constructor(eq, Kc, Ti, Td, dt, reverse, dFilter) {
-    this.eq = eq; this.Kc = reverse ? -Kc : Kc;
-    this.Ti = Math.max(Ti, 0); this.Td = Math.max(Td, 0); this.dt = Math.max(dt, 1e-12); this.df = Math.max(dFilter, 0);
-    this.i = 0; this.prevE = 0; this.prevPv = 0; this.dF = 0;
+class ExperionPID {
+  constructor(o) {
+    this.eq = o.eq; this.form = o.form; this.dt = o.dt;
+    this.K = Math.max(o.K, 0) * (o.act === 'DIRECT' ? -1 : 1);
+    this.T1 = Math.max(o.T1, 0); this.T2 = Math.max(o.T2, 0); this.alpha = clamp(o.alpha, 0, 1);
+    this.useI = this.eq !== 'EqE' && this.T1 > 1e-9;
+    this.useD = ['EqA', 'EqB', 'EqC'].includes(this.eq) && this.T2 > 1e-9;
+    this.I = 0; this.dE = 0; this.dP = 0; this.prevE = 0; this.prevPv = 0;
   }
-  pSig(e, pv) { if (this.eq === 'EqC') return -pv; if (this.eq === 'EqD') return 0; return e; }
-  cfg() {
-    const d = this.Td > 1e-12;
-    switch (this.eq) {
-      case 'EqA': return [true, false, d];
-      case 'EqB': case 'EqC': return [true, true, d];
-      case 'EqD': return [true, false, false];
-      case 'EqE': return [false, false, false];
+  filt(d, x, xp) { const Tf = this.alpha * this.T2; return (Tf * d + this.T2 * (x - xp)) / (Tf + this.dt); }
+  inputs(e, pv) {
+    const De = this.useD && this.eq === 'EqA' ? this.dE : 0, Dp = this.useD && this.eq !== 'EqA' ? this.dP : 0;
+    if (this.form === 'interactive') {
+      const g = 1 - this.alpha;   // (1+T2 s)/(1+αT2 s) = 1 + (1−α)·T2 s/(1+αT2 s)
+      switch (this.eq) {
+        case 'EqA': return { zp: e + g * De, zi: e + g * De };
+        case 'EqB': return { zp: e - g * Dp, zi: e - g * Dp };
+        case 'EqC': return { zp: -pv - g * Dp, zi: e - g * Dp };
+        case 'EqD': return { zp: 0, zi: e };
+        default: return { zp: e, zi: 0 };
+      }
     }
-    return [true, true, d];
+    switch (this.eq) {
+      case 'EqA': return { zp: e + De, zi: e };
+      case 'EqB': return { zp: e - Dp, zi: e };
+      case 'EqC': return { zp: -pv - Dp, zi: e };
+      case 'EqD': return { zp: 0, zi: e };
+      default: return { zp: e, zi: 0 };
+    }
+  }
+  init(sp, pv) {   // stoßfreie Initialisierung: Ausgang = 0 (OP bleibt im Arbeitspunkt)
+    const e = sp - pv; this.prevE = e; this.prevPv = pv; this.dE = 0; this.dP = 0;
+    this.I = -this.K * this.inputs(e, pv).zp;
   }
   step(sp, pv) {
-    const e = sp - pv, [useI, dOnPv, useD] = this.cfg();
-    const up = this.Kc * this.pSig(e, pv);
-    let ui = 0;
-    if (useI && this.Ti > 1e-12) { this.i += (this.Kc / this.Ti) * e * this.dt; ui = this.i; }
-    let ud = 0;
-    if (useD) {
-      const raw = dOnPv ? -this.Kc * this.Td * (pv - this.prevPv) / this.dt : this.Kc * this.Td * (e - this.prevE) / this.dt;
-      if (this.df > 1e-12) { const a = this.dt / (this.df + this.dt); this.dF += a * (raw - this.dF); ud = this.dF; } else ud = raw;
+    const e = sp - pv;
+    if (this.useD) {
+      if (this.eq === 'EqA') this.dE = this.filt(this.dE, e, this.prevE); else this.dP = this.filt(this.dP, pv, this.prevPv);
     }
     this.prevE = e; this.prevPv = pv;
-    return up + ui + ud;
-  }
-  bumpless(sp, pv) {
-    const e0 = sp - pv; this.prevE = e0; this.prevPv = pv; this.dF = 0;
-    if (this.eq === 'EqE') return;
-    if (this.eq === 'EqD') { this.i = 0; return; }
-    this.i = this.Ti > 1e-12 ? -this.Kc * this.pSig(e0, pv) : 0;
+    const { zp, zi } = this.inputs(e, pv);
+    if (this.useI) this.I += this.K / this.T1 * zi * this.dt;
+    return this.K * zp + this.I;
   }
 }
 
 /* =========================================================
    Simulation Regelkreis
    ========================================================= */
-function simulateCase(c) {
-  const dt = Math.max(c.dt, 1e-12), n = Math.floor(c.tend / dt + 1e-9) + 1;
+function simulate(c) {
+  const dt = c.dt, n = Math.floor(c.tend / dt + 1e-9) + 1;
   const t = new Float64Array(n), sp = new Float64Array(n), pv = new Float64Array(n), op = new Float64Array(n);
-  const pv0 = c.sp0, op0 = clamp(c.op0, c.opmin, c.opmax);
-  const proc = new Process(c.model, c.gain, c.tau, c.dead, c.model === 'PT2' ? c.damp : 1, dt, pv0, op0);
-  const pid = new HoneywellPID(c.eq, c.Kc, c.Ti, c.Td, dt, c.reverse, c.df);
-  pid.bumpless(euToPct(c.sp0, c.lrv, c.urv), euToPct(pv0, c.lrv, c.urv));
-  t[0] = 0; sp[0] = c.sp0; pv[0] = pv0; op[0] = op0;
+  const proc = new Process(c.model, c.gain, c.tau, c.dead, c.damp, dt);
+  const pid = new ExperionPID({ eq: c.eq, act: c.act, K: c.K, T1: c.T1, T2: c.T2, form: c.form, alpha: c.alpha, dt });
+  const P = v => pctOf(v, c.lrv, c.urv);
+  pid.init(P(c.sp0), P(c.sp0));
+  sp[0] = c.sp0; pv[0] = c.sp0; op[0] = c.op0;
   for (let k = 1; k < n; k++) {
     t[k] = k * dt;
     const after = t[k] >= c.tstep - 1e-12;
     sp[k] = c.sp0 + (c.mode === 'SP' && after ? c.step : 0);
-    const opDist = (c.mode === 'OP' && after) ? c.step : 0;
-    const du = pid.step(euToPct(sp[k], c.lrv, c.urv), euToPct(pv[k - 1], c.lrv, c.urv));
-    const cmd = op0 + du + opDist;
+    const load = c.mode === 'OP' && after ? c.step : 0;
+    const cmd = c.op0 + pid.step(P(sp[k]), P(pv[k - 1]));
     op[k] = clamp(cmd, c.opmin, c.opmax);
-    if (op[k] !== cmd) pid.i += op[k] - cmd;      // Anti-Windup (Back-Calculation)
-    pv[k] = proc.step(op[k]);
+    if (op[k] !== cmd && pid.useI) pid.I += op[k] - cmd;   // Anti-Windup
+    pv[k] = c.sp0 + proc.step(op[k] - c.op0 + load);
   }
   return { t, sp, pv, op };
 }
@@ -416,174 +458,234 @@ function simulateCase(c) {
    Kennzahlen
    ========================================================= */
 function k0Of(t, ts) { let k = 0; while (k < t.length && t[k] < ts - 1e-12) k++; return Math.min(k, t.length - 1); }
-function integrals(t, sp, pv, k0, ts) {
-  let iae = 0, ise = 0, itae = 0; const n = t.length;
-  for (let k = k0; k < n; k++) {
-    const dt = k < n - 1 ? t[k + 1] - t[k] : (n > 1 ? t[n - 1] - t[n - 2] : 0);
-    const e = sp[k] - pv[k];
-    iae += Math.abs(e) * dt; ise += e * e * dt; itae += Math.abs(e) * (t[k] - ts) * dt;
-  }
-  return { iae, ise, itae };
-}
-function settleTime(t, dev, tol, k0, ts) {
+function settleTime(t, pv, target, tol, k0, ts) {
   let last = -1;
-  for (let k = t.length - 1; k >= k0; k--) if (Math.abs(dev[k]) > tol) { last = k; break; }
+  for (let k = t.length - 1; k >= k0; k--) if (!(Math.abs(pv[k] - target) <= tol)) { last = k; break; }
   if (last === -1) return t[k0] - ts;
   if (last === t.length - 1) return null;
   return t[last + 1] - ts;
 }
-function opRange(op) { let lo = Infinity, hi = -Infinity; for (const v of op) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; }
-function metricsServo(r, ts, band = 0.02) {
-  const { t, sp, pv, op } = r, n = t.length, k0 = k0Of(t, ts);
-  const sp0 = k0 > 0 ? sp[k0 - 1] : sp[0], sp1 = sp[n - 1], step = sp1 - sp0, stepAbs = Math.max(Math.abs(step), 1e-12);
-  const nTail = Math.max(Math.floor(0.1 * n), 5);
-  const pvFinal = mean(Array.from(pv.slice(-nTail)));
-  let overshoot;
-  if (step >= 0) { let mx = -Infinity; for (let k = k0; k < n; k++) mx = Math.max(mx, pv[k]); overshoot = Math.max(0, (mx - sp1) / stepAbs * 100); }
-  else { let mn = Infinity; for (let k = k0; k < n; k++) mn = Math.min(mn, pv[k]); overshoot = Math.max(0, (sp1 - mn) / stepAbs * 100); }
-  const rising = step >= 0;
-  const cross = target => { for (let k = k0; k < n; k++) if (rising ? pv[k] >= target : pv[k] <= target) return k; return null; };
-  const k10 = cross(sp0 + 0.1 * step), k90 = cross(sp0 + 0.9 * step);
-  const rise = (k10 !== null && k90 !== null && k90 >= k10) ? t[k90] - t[k10] : null;
-  const dev = Array.from(pv, v => v - sp1);
-  const settling = settleTime(t, dev, band * stepAbs, k0, ts);
-  const I = integrals(t, sp, pv, k0, ts), [opmin, opmax] = opRange(op);
-  return { overshoot, rise, settling, sse: sp1 - pvFinal, ...I, opmax, opmin };
+function unstable(pv, target, ref) {
+  const n = pv.length, i50 = Math.floor(n * 0.5), i75 = Math.floor(n * 0.75);
+  const amp = (a, b) => { let lo = Infinity, hi = -Infinity; for (let k = a; k < b; k++) { if (pv[k] < lo) lo = pv[k]; if (pv[k] > hi) hi = pv[k]; } return hi - lo; };
+  const a1 = amp(i50, i75), a2 = amp(i75, n);
+  let cross = 0; for (let k = i50 + 1; k < n; k++) if ((pv[k] - target) * (pv[k - 1] - target) < 0) cross++;
+  return (cross >= 2 && a2 > 0.9 * a1 && a2 > 0.02 * ref) || Math.abs(pv[n - 1] - target) > 3 * ref || !isFinite(pv[n - 1]);
 }
-function metricsDist(r, ts, band = 0.02) {
-  const { t, sp, pv, op } = r, n = t.length, k0 = k0Of(t, ts), sp1 = sp[n - 1];
-  const dev = Array.from(pv, v => v - sp1);
-  let maxdev = 0; for (let k = k0; k < n; k++) maxdev = Math.max(maxdev, Math.abs(dev[k]));
-  const recovery = settleTime(t, dev, band * Math.max(1e-6, maxdev), k0, ts);
-  const I = integrals(t, sp, pv, k0, ts), [opmin, opmax] = opRange(op);
-  return { maxdev, recovery, ...I, opmax, opmin };
+function metrics(r, c) {
+  const { t, sp, pv, op } = r, n = t.length, k0 = k0Of(t, c.tstep), spEnd = sp[n - 1];
+  let travel = 0, opmin = Infinity, opmax = -Infinity, iae = 0, ise = 0, itae = 0;
+  for (let k = 0; k < n; k++) {
+    if (k) travel += Math.abs(op[k] - op[k - 1]);
+    opmin = Math.min(opmin, op[k]); opmax = Math.max(opmax, op[k]);
+    if (k >= k0) { const dt = k < n - 1 ? t[k + 1] - t[k] : c.dt, e = sp[k] - pv[k]; iae += Math.abs(e) * dt; ise += e * e * dt; itae += Math.abs(e) * (t[k] - c.tstep) * dt; }
+  }
+  const m = { travel, opmin, opmax, iae, ise, itae };
+  m.sse = spEnd - mean(pv.subarray(Math.max(0, n - Math.max(5, Math.floor(0.05 * n)))));
+  if (c.mode === 'SP') {
+    const step = c.step, sa = Math.max(Math.abs(step), 1e-12), sp0 = c.sp0;
+    let ext = step >= 0 ? -Infinity : Infinity;
+    for (let k = k0; k < n; k++) ext = step >= 0 ? Math.max(ext, pv[k]) : Math.min(ext, pv[k]);
+    m.overshoot = Math.max(0, (step >= 0 ? ext - spEnd : spEnd - ext) / sa * 100);
+    const cross = target => { for (let k = k0; k < n; k++) if (step >= 0 ? pv[k] >= target : pv[k] <= target) return k; return null; };
+    const k10 = cross(sp0 + 0.1 * step), k90 = cross(sp0 + 0.9 * step);
+    m.rise = (k10 !== null && k90 !== null) ? t[k90] - t[k10] : null;
+    m.settling = settleTime(t, pv, spEnd, 0.02 * sa, k0, c.tstep);
+    m.ref = sa;
+  } else {
+    let md = 0; for (let k = k0; k < n; k++) md = Math.max(md, Math.abs(pv[k] - spEnd));
+    m.maxdev = md;
+    m.recovery = settleTime(t, pv, spEnd, Math.max(0.05 * md, 1e-9), k0, c.tstep);
+    m.ref = Math.max(md, 1e-9);
+  }
+  m.unstable = unstable(pv, spEnd, m.ref);
+  return m;
 }
-const SERVO_KEYS = [
-  ['overshoot', 'Überschwingen [%]', 2, 'low'], ['rise', 'Anstiegszeit 10–90 % [min]', 3, 'low'],
-  ['settling', 'Einschwingzeit ±2 % [min]', 3, 'low'], ['sse', 'Bleibende Abweichung [EU]', 3, 'abs'],
-  ['iae', 'IAE [EU·min]', 3, 'low'], ['ise', 'ISE [EU²·min]', 3, 'low'], ['itae', 'ITAE [EU·min²]', 3, 'low'],
-  ['opmax', 'OP max [%]', 2, null], ['opmin', 'OP min [%]', 2, null]];
-const DIST_KEYS = [
-  ['maxdev', 'Max. Abweichung [EU]', 3, 'low'], ['recovery', 'Ausregelzeit [min]', 3, 'low'],
-  ['iae', 'IAE [EU·min]', 3, 'low'], ['ise', 'ISE [EU²·min]', 3, 'low'], ['itae', 'ITAE [EU·min²]', 3, 'low'],
-  ['opmax', 'OP max [%]', 2, null], ['opmin', 'OP min [%]', 2, null]];
 
 /* =========================================================
-   Vorschläge (regelbasiert, für SP-Sprung)
+   Robustheit: Simulation mit Modellfehlern
    ========================================================= */
-function suggest(model, tau, p, m) {
-  const Kc = p.Kc, Ti = p.Ti, Td = p.Td, eq = p.eq, df = p.df;
-  const rec = [], nw = { Kc, Ti, Td, eq, df };
-  const add = (head, subs) => rec.push({ head, subs });
-  const { overshoot, rise, settling, sse } = m;
+function robustness(c, nominal, mNom) {
+  const g = c.uncG / 100, ta = c.uncT / 100, d = c.uncD / 100, n = nominal.t.length;
+  const lo = Float64Array.from(nominal.pv), hi = Float64Array.from(nominal.pv);
+  let worstOS = mNom.overshoot ?? 0, worstDev = mNom.maxdev ?? 0, anyUnstable = mNom.unstable;
+  for (const gf of [1 - g, 1 + g]) for (const tf of [1 - ta, 1 + ta]) for (const df of [1, 1 + d]) {
+    const r = simulate({ ...c, gain: c.gain * gf, tau: c.tau * tf, dead: c.dead * df });
+    const m = metrics(r, c);
+    for (let k = 0; k < n; k++) { if (r.pv[k] < lo[k]) lo[k] = r.pv[k]; if (r.pv[k] > hi[k]) hi[k] = r.pv[k]; }
+    if (m.overshoot !== undefined) worstOS = Math.max(worstOS, m.overshoot);
+    if (m.maxdev !== undefined) worstDev = Math.max(worstDev, m.maxdev);
+    if (m.unstable) anyUnstable = true;
+  }
+  const lim = c.model === 'INT' ? [45, 70] : [25, 50];
+  let rating = 'gut';
+  if (c.mode === 'SP') { if (anyUnstable || worstOS > lim[1]) rating = 'kritisch'; else if (worstOS > lim[0]) rating = 'grenzwertig'; }
+  else { if (anyUnstable) rating = 'kritisch'; else if (worstDev > 1.6 * Math.max(mNom.maxdev, 1e-9)) rating = 'grenzwertig'; }
+  return { lo, hi, worstOS, worstDev, anyUnstable, rating };
+}
+function charTime(s) { return s.model === 'INT' ? Math.max(s.dead + s.tau, 0.1) : s.tau + s.dead; }
+function verdict(s, m, rob) {
+  if (m.unstable) return ['instabil', 'bad'];
+  if (rob && rob.rating === 'kritisch') return ['nicht robust', 'bad'];
+  const T = charTime(s), slow = s.model === 'INT' ? 40 * T : 10 * T;
+  if (s.mode === 'SP') {
+    if (m.overshoot > (s.model === 'INT' ? 40 : 20)) return ['aggressiv', 'warn'];
+    if (m.settling === null || m.settling > slow) return ['träge', 'warn'];
+  } else if (m.recovery === null || m.recovery > slow) return ['träge', 'warn'];
+  if (rob && rob.rating === 'grenzwertig') return ['knapp robust', 'warn'];
+  return ['ausgewogen', 'good'];
+}
 
-  if (sse !== undefined && Math.abs(sse) > 0.02) {
-    const subs = [];
-    if (Ti > 1e-9) { nw.Ti = Math.max(0.7 * Ti, 0.05); subs.push(`<b>Ti kleiner</b>: ${fmt(Ti)} → <b>${fmt(nw.Ti)} min</b>`); }
-    else subs.push('<b>PI/PID verwenden</b> (Ti &gt; 0 setzen), sonst bleibt eine Abweichung.');
-    add(`<b>Bleibende Abweichung</b> ${fmt(sse)} EU → I-Anteil zu schwach oder OP in der Begrenzung.`, subs);
+/* =========================================================
+   IMC / SIMC-Tuning
+   ========================================================= */
+function domTau(s) {
+  if (s.model !== 'PT2') return s.tau;
+  return s.damp >= 1 ? s.tau * (s.damp + Math.sqrt(s.damp * s.damp - 1)) : 2 * s.damp * s.tau;
+}
+function lambdaPreset(s, preset) {
+  if (s.model === 'INT') { const b = Math.max(s.dead + s.tau, 0.1); return { conservative: 4, normal: 2, aggressive: 1 }[preset] * b; }
+  const T = domTau(s), th = s.dead;
+  if (preset === 'conservative') return Math.max(3 * T, 3 * th);
+  if (preset === 'aggressive') return Math.max(T, th);
+  return Math.max(2 * T, 2 * th);
+}
+function seriesToIdeal(K, T1, T2) { return (T1 > 0 && T2 > 0) ? { K: K * (1 + T2 / T1), T1: T1 + T2, T2: T1 * T2 / (T1 + T2) } : { K, T1, T2 }; }
+function idealToSeries(K, Ti, Td) {
+  if (!(Ti > 0 && Td > 0)) return { K, T1: Ti, T2: Td, exact: true };
+  const r = 1 - 4 * Td / Ti, f = Math.sqrt(Math.max(r, 0));
+  return { K: K / 2 * (1 + f), T1: Ti / 2 * (1 + f), T2: Ti / 2 * (1 - f), exact: r >= -1e-9 };
+}
+function imcTune(s, lam, ctrl) {
+  const k = Math.abs(100 * s.gain / (s.urv - s.lrv));  // %PV/%OP (bzw. %PV/min/%OP)
+  if (!(k > 0)) throw new Error('Gain ist 0.');
+  let r, note = '';
+  if (s.model === 'INT') {
+    const th = ctrl === 'PI' ? s.dead + s.tau : s.dead;
+    r = { K: 1 / (k * (lam + th)), T1: 4 * (lam + th), T2: ctrl === 'PID' ? s.tau : 0, form: 'series' };
+  } else if (s.model === 'PT1') {
+    r = { K: s.tau / (k * (lam + s.dead)), T1: s.tau, T2: 0, form: 'series' };
+  } else if (s.damp >= 1) {
+    const q = Math.sqrt(s.damp ** 2 - 1), t1 = s.tau * (s.damp + q), t2 = s.tau * (s.damp - q);
+    if (ctrl === 'PID') r = { K: t1 / (k * (lam + s.dead)), T1: t1, T2: t2, form: 'series' };
+    else { const t1e = t1 + 0.5 * t2, de = s.dead + 0.5 * t2; r = { K: t1e / (k * (lam + de)), T1: Math.min(t1e, 4 * (lam + de)), T2: 0, form: 'series' }; }
+  } else {
+    r = { K: 2 * s.damp * s.tau / (k * (lam + s.dead)), T1: 2 * s.damp * s.tau, T2: ctrl === 'PID' ? s.tau / (2 * s.damp) : 0, form: 'ideal' };
   }
-  if (overshoot !== undefined) {
-    if (overshoot > 10) {
-      nw.Kc = 0.7 * Kc; const subs = [`<b>Kc reduzieren</b>: ${fmt(Kc, 4)} → <b>${fmt(nw.Kc, 4)}</b>`];
-      if (Ti > 1e-9) { nw.Ti = 1.3 * Ti; subs.push(`<b>Ti erhöhen</b>: ${fmt(Ti)} → <b>${fmt(nw.Ti)} min</b>`); }
-      add(`<b>Überschwingen</b> ${fmt(overshoot, 1)} % → Regler zu aggressiv.`, subs);
-    } else if (overshoot > 5) {
-      nw.Kc = 0.85 * Kc;
-      add(`<b>Überschwingen</b> ${fmt(overshoot, 1)} % → leicht zu aggressiv.`, [`<b>Kc etwas reduzieren</b>: ${fmt(Kc, 4)} → <b>${fmt(nw.Kc, 4)}</b>`]);
-    }
+  if (s.form === 'interactive' && r.form === 'ideal') {
+    const c = idealToSeries(r.K, r.T1, r.T2); r = c;
+    if (!c.exact) note = 'Bei ζ < 1 ist das ideale PID-Tuning in interaktiver Form nicht exakt darstellbar – Näherung verwendet.';
+  } else if (s.form === 'ideal' && r.form === 'series') r = seriesToIdeal(r.K, r.T1, r.T2);
+  return { K: r.K, T1: r.T1, T2: r.T2, note };
+}
+function correctAction(gain) { return gain >= 0 ? 'REVERSE' : 'DIRECT'; }
+
+/* =========================================================
+   Vorschläge (regelbasiert)
+   ========================================================= */
+function suggest(s, p, m, rob) {
+  const { K, T1, T2, eq } = p, nw = { K, T1, T2, eq, act: p.act };
+  const rec = [], add = (head, subs) => rec.push({ head, subs });
+  const isInt = s.model === 'INT', T = s.tau, Tc = charTime(s);
+  const kpct = Math.abs(100 * s.gain / (s.urv - s.lrv));
+
+  if (p.act !== correctAction(s.gain)) {
+    nw.act = correctAction(s.gain);
+    add(`<b>Wirkrichtung falsch</b> – bei ${s.gain >= 0 ? 'positivem' : 'negativem'} Prozess-Gain muss CTLACTN = <b>${nw.act}</b> sein, sonst Mitkopplung.`, [`CTLACTN: ${p.act} → <b>${nw.act}</b>`]);
+    return { rec, nw };
   }
-  if (settling !== undefined && tau > 1e-9) {
-    if (settling === null || settling > 8 * tau) {
+  if (isInt && T1 > 0 && eq !== 'EqE' && kpct * K * T1 < 3.9) {
+    nw.T1 = 1.1 * 4 / (kpct * K);
+    add(`<b>Integrierender Prozess</b>: K·T1·ki = ${fmt(kpct * K * T1, 2)} &lt; 4 → neigt zu langsamen Schwingungen.`, [`<b>T1 erhöhen</b>: ${fmt(T1)} → <b>${fmt(nw.T1)} min</b>`]);
+  }
+  if (m.unstable || (rob && rob.rating === 'kritisch')) {
+    nw.K = 0.6 * K;
+    add(m.unstable ? '<b>Regelkreis instabil</b> bzw. schwingt dauerhaft.' : `<b>Nicht robust</b>: Bei Modellfehlern ${rob.anyUnstable ? 'wird der Kreis instabil' : `bis ${fmt(rob.worstOS, 0)} % Überschwingen`}.`,
+      [`<b>K reduzieren</b>: ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`]);
+    return { rec, nw };
+  }
+  if (s.mode === 'SP') {
+    const { overshoot, rise, settling, sse } = m, sa = Math.abs(s.step);
+    const [hiOS, midOS] = isInt ? [40, 25] : [10, 5];
+    if (Math.abs(sse) > 0.02 * sa) {
       const subs = [];
-      if (overshoot !== undefined && overshoot > 5) {
-        nw.Kc = Math.min(nw.Kc, 0.85 * Kc); subs.push(`<b>Kc reduzieren</b>: ${fmt(Kc, 4)} → <b>${fmt(nw.Kc, 4)}</b>`);
-        if (Td < 1e-6 && model === 'PT2') {
-          nw.Td = 0.15 * tau; subs.push(`<b>D-Anteil ergänzen</b>: Td = <b>${fmt(nw.Td)} min</b>`);
-          if (['EqA', 'EqD', 'EqE'].includes(eq)) { nw.eq = 'EqB'; subs.push(`<b>Gleichung EqB</b> (D auf PV, robuster): ${eq} → <b>EqB</b>`); }
-          if (df <= 1e-9) { nw.df = 0.1 * nw.Td; subs.push(`<b>D-Filter</b> ≈ 0,1·Td: <b>${fmt(nw.df)} min</b>`); }
-        }
-      } else {
-        nw.Kc = 1.15 * Kc; subs.push(`<b>Kc erhöhen</b> (schneller): ${fmt(Kc, 4)} → <b>${fmt(nw.Kc, 4)}</b>`);
-      }
-      const st = settling === null ? 'wird im Simulationszeitraum nicht erreicht' : `ist ${fmt(settling, 2)} min (&gt; 8·τ = ${fmt(8 * tau, 2)})`;
-      add(`<b>Einschwingzeit</b> ${st} → langsam oder schwingend.`, subs);
+      if (eq === 'EqE' || !(T1 > 0)) subs.push('<b>I-Anteil verwenden</b> (CTLEQN EqA–EqC mit T1 &gt; 0), sonst bleibt eine Abweichung.');
+      else if (settling === null && overshoot < 1) subs.push('Regler ist noch nicht eingeschwungen – Dauer erhöhen oder Regler schneller machen.');
+      else { nw.T1 = Math.max(0.7 * nw.T1, 0.05); subs.push(`<b>T1 kleiner</b>: ${fmt(T1)} → <b>${fmt(nw.T1)} min</b>`); }
+      add(`<b>Bleibende Abweichung</b> ${fmt(sse)} EU am Ende der Simulation.`, subs);
     }
+    if (overshoot > hiOS) {
+      nw.K = 0.7 * K; const subs = [`<b>K reduzieren</b>: ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`];
+      if (T1 > 0) { nw.T1 = Math.max(nw.T1, 1.3 * T1); subs.push(`<b>T1 erhöhen</b>: ${fmt(T1)} → <b>${fmt(nw.T1)} min</b>`); }
+      add(`<b>Überschwingen</b> ${fmt(overshoot, 1)} % → Regler zu aggressiv.`, subs);
+    } else if (overshoot > midOS) {
+      nw.K = 0.85 * K; add(`<b>Überschwingen</b> ${fmt(overshoot, 1)} % → leicht zu aggressiv.`, [`<b>K etwas reduzieren</b>: ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`]);
+    }
+    const slow = isInt ? 40 * Tc : 8 * Math.max(T, 1e-9);
+    if ((settling === null || settling > slow) && overshoot <= midOS) {
+      nw.K = Math.max(nw.K, 1.2 * K); const subs = [`<b>K erhöhen</b> (schneller): ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`];
+      if (T1 > 0 && !isInt) { nw.T1 = Math.min(nw.T1, 0.85 * T1); subs.push(`<b>T1 etwas kleiner</b>: ${fmt(T1)} → <b>${fmt(nw.T1)} min</b>`); }
+      add(`<b>Einschwingzeit</b> ${settling === null ? 'wird im Simulationszeitraum nicht erreicht' : fmt(settling, 1) + ' min'} → Regler eher zu träge.`, subs);
+    } else if ((settling === null || settling > slow) && overshoot > midOS && s.model === 'PT2' && T2 < 1e-6) {
+      nw.T2 = 0.15 * T; const subs = [`<b>D-Anteil ergänzen</b>: T2 = <b>${fmt(nw.T2)} min</b>`];
+      if (eq === 'EqA' || eq === 'EqD' || eq === 'EqE') { nw.eq = 'EqB'; subs.push(`<b>CTLEQN EqB</b> (D auf PV, kein D-Kick bei SP-Änderung): ${eq} → <b>EqB</b>`); }
+      add('<b>Schwingt lange nach</b> → bei PT2-Strecken kann ein D-Anteil dämpfen.', subs);
+    } else if (rise !== null && !isInt && rise > 3 * domTau(s) && overshoot < midOS) {
+      nw.K = Math.max(nw.K, 1.2 * K);
+      add(`<b>Anstiegszeit</b> ${fmt(rise, 1)} min (&gt; 3·τ) → eher zu träge.`, [`<b>K erhöhen</b>: ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`]);
+    }
+  } else if (m.recovery === null || m.recovery > (isInt ? 40 : 10) * Tc) {
+    nw.K = 1.2 * K; const subs = [`<b>K erhöhen</b>: ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`];
+    if (T1 > 0 && !isInt) { nw.T1 = 0.85 * T1; subs.push(`<b>T1 kleiner</b>: ${fmt(T1)} → <b>${fmt(nw.T1)} min</b>`); }
+    add('<b>Störung wird langsam ausgeregelt.</b>', subs);
   }
-  if (rise !== undefined && rise !== null && tau > 1e-9 && rise > 3 * tau && (overshoot === undefined || overshoot < 5)) {
-    nw.Kc = Math.max(nw.Kc, 1.2 * Kc); const subs = [`<b>Kc erhöhen</b>: ${fmt(Kc, 4)} → <b>${fmt(nw.Kc, 4)}</b>`];
-    if (Ti > 1e-9) { nw.Ti = 0.85 * Ti; subs.push(`<b>Ti etwas kleiner</b>: ${fmt(Ti)} → <b>${fmt(nw.Ti)} min</b>`); }
-    add(`<b>Anstiegszeit</b> ${fmt(rise, 2)} min (&gt; 3·τ = ${fmt(3 * tau, 2)}) bei kleinem Überschwingen → eher zu träge.`, subs);
+  if (rob && rob.rating === 'grenzwertig' && nw.K >= K) {
+    nw.K = 0.85 * K;
+    add(`<b>Knapp robust</b>: Bei Modellfehlern ${s.mode === 'SP' ? `bis ${fmt(rob.worstOS, 0)} % Überschwingen` : 'deutlich größere Abweichungen'}.`, [`<b>K etwas reduzieren</b>: ${fmt(K, 4)} → <b>${fmt(nw.K, 4)}</b>`]);
   }
-  if (!rec.length) add('Die Kennzahlen sehen insgesamt gut aus. Feintuning ggf. über <b>Kc ±10 %</b>.', []);
+  if (!rec.length) add('Das Tuning sieht ausgewogen aus. Feintuning ggf. über <b>K ±10 %</b>.', []);
   return { rec, nw };
 }
 
 /* =========================================================
-   IMC / SIMC
+   Identifikation PT1 / PT2 / INT + Totzeit (Nelder-Mead)
    ========================================================= */
-function imcLambda(tau, dead, mode) {
-  if (mode === 'conservative') return 3 * tau;
-  if (mode === 'normal') return Math.max(2 * tau, 2 * dead);
-  return tau;
-}
-function imcTune(model, gain, tau, dead, span, mode, ctrl, damp) {
-  const lam = imcLambda(tau, dead, mode);
-  const K = Math.abs(span) < 1e-12 ? 0 : 100 * gain / span;   // %PV/%OP
-  if (Math.abs(K) < 1e-12) return { Kc: 0, Ti: tau, Td: 0, lam };
-  const z = Math.max(damp, 1e-6);
-  if (model === 'PT1') return { Kc: tau / (K * (lam + dead)), Ti: tau, Td: 0, lam };
-  if (ctrl === 'PID') return { Kc: 2 * z * tau / (K * (lam + dead)), Ti: 2 * z * tau, Td: tau / (2 * z), lam };
-  if (z >= 1) {
-    const r = Math.sqrt(z * z - 1), t1 = tau * (z + r), t2 = tau * (z - r);
-    const t1e = t1 + 0.5 * t2, de = dead + 0.5 * t2;
-    return { Kc: t1e / (K * (lam + de)), Ti: Math.min(t1e, 4 * (lam + de)), Td: 0, lam };
-  }
-  return { Kc: 2 * z * tau / (K * (lam + dead)), Ti: 2 * z * tau, Td: 0, lam };
-}
-
-/* =========================================================
-   Identifikation PT1/PT2 + Totzeit (Nelder-Mead)
-   ========================================================= */
-function interpSorted(xq, xp, fp, left) {
+function interpSorted(xq, xp, fp) {
   const out = new Float64Array(xq.length); let j = 0;
   for (let i = 0; i < xq.length; i++) {
     const x = xq[i];
-    if (x <= xp[0]) { out[i] = (left !== undefined && x < xp[0]) ? left : fp[0]; continue; }
+    if (x <= xp[0]) { out[i] = fp[0]; continue; }
     if (x >= xp[xp.length - 1]) { out[i] = fp[fp.length - 1]; continue; }
     while (j < xp.length - 2 && xp[j + 1] < x) j++;
-    while (j > 0 && xp[j] > x) j--;
     const x0 = xp[j], x1 = xp[j + 1];
     out[i] = x1 > x0 ? fp[j] + (fp[j + 1] - fp[j]) * (x - x0) / (x1 - x0) : fp[j + 1];
   }
   return out;
 }
-function simulateOpenLoop(type, K, tau, dead, damp, t, uDev) {
-  const n = t.length, dt = t[1] - t[0];
-  const { Ad, Bd } = discretize(type, K, tau, damp, dt);
-  const x = type === 'PT1' ? [0] : [0, 0], y = new Float64Array(n);
-  const sh = dead / dt;
-  const uD = k => { const p = k - sh; if (p < 0) return 0; const i = Math.floor(p), f = p - i; return i + 1 < n ? uDev[i] * (1 - f) + uDev[i + 1] * f : uDev[n - 1]; };
+function simulateOpenLoop(type, K, tau, dead, damp, t, u) {
+  const n = t.length, dt = t[1] - t[0], { Ad, Bd } = discretize(type, K, tau, damp, dt);
+  const x = new Array(Ad.length).fill(0), y = new Float64Array(n), sh = dead / dt;
+  const uD = k => { const p = k - sh; if (p < 0) return 0; const i = Math.floor(p), f = p - i; return i + 1 < n ? u[i] * (1 - f) + u[i + 1] * f : u[n - 1]; };
   for (let k = 1; k < n; k++) { lsimStep(Ad, Bd, x, uD(k - 1)); y[k] = x[0]; }
   return y;
 }
-function nelderMead(f, x0, step, iters = 400, tol = 1e-10) {
+function nelderMead(f, x0, step, iters = 500, tol = 1e-10) {
   const n = x0.length;
   let pts = [x0.slice()]; for (let i = 0; i < n; i++) { const p = x0.slice(); p[i] += step[i]; pts.push(p); }
   let vals = pts.map(f);
-  const add = (a, b, s) => a.map((v, i) => v + s * (b[i] - v));
+  const lerp = (a, b, s) => a.map((v, i) => v + s * (b[i] - v));
   for (let it = 0; it < iters; it++) {
-    const ord = vals.map((v, i) => i).sort((a, b) => vals[a] - vals[b]);
+    const ord = vals.map((_, i) => i).sort((a, b) => vals[a] - vals[b]);
     pts = ord.map(i => pts[i]); vals = ord.map(i => vals[i]);
     if (Math.abs(vals[n] - vals[0]) < tol * (Math.abs(vals[0]) + tol)) break;
     const c = new Array(n).fill(0); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) c[j] += pts[i][j] / n;
-    const xr = add(c, pts[n], -1), fr = f(xr);
-    if (fr < vals[0]) { const xe = add(c, pts[n], -2), fe = f(xe); if (fe < fr) { pts[n] = xe; vals[n] = fe; } else { pts[n] = xr; vals[n] = fr; } }
+    const xr = lerp(c, pts[n], -1), fr = f(xr);
+    if (fr < vals[0]) { const xe = lerp(c, pts[n], -2), fe = f(xe); if (fe < fr) { pts[n] = xe; vals[n] = fe; } else { pts[n] = xr; vals[n] = fr; } }
     else if (fr < vals[n - 1]) { pts[n] = xr; vals[n] = fr; }
     else {
-      const xc = add(c, pts[n], 0.5), fc = f(xc);
+      const xc = lerp(c, pts[n], 0.5), fc = f(xc);
       if (fc < vals[n]) { pts[n] = xc; vals[n] = fc; }
-      else for (let i = 1; i <= n; i++) { pts[i] = add(pts[0], pts[i], 0.5); vals[i] = f(pts[i]); }
+      else for (let i = 1; i <= n; i++) { pts[i] = lerp(pts[0], pts[i], 0.5); vals[i] = f(pts[i]); }
     }
   }
   let bi = 0; for (let i = 1; i <= n; i++) if (vals[i] < vals[bi]) bi = i;
@@ -598,20 +700,26 @@ function identifyModel(t, op, pv, type, maxPoints = 600) {
   const tg = Array.from({ length: n }, (_, i) => T[0] + (T[T.length - 1] - T[0]) * i / (n - 1));
   const opg = interpSorted(tg, T, O), pvg = interpSorted(tg, T, P), tz = tg.map(v => v - tg[0]);
   const n0 = Math.max(3, Math.floor(n / 50));
-  const u0 = mean(Array.from(opg.slice(0, n0))), y0 = mean(Array.from(pvg.slice(0, n0)));
+  const u0 = mean(opg.subarray(0, n0)), y0 = mean(pvg.subarray(0, n0));
   const du = Array.from(opg, v => v - u0), dy = Array.from(pvg, v => v - y0);
   let duMax = 0, kMax = 0; du.forEach((v, i) => { if (Math.abs(v) > duMax) { duMax = Math.abs(v); kMax = i; } });
   if (duMax < 1e-9) throw new Error('OP ändert sich nicht – kein Sprung in den Daten erkennbar.');
-  const nTail = Math.max(3, Math.floor(n / 10));
+  const nTail = Math.max(3, Math.floor(n / 10)), span = tz[n - 1];
   let duEnd = mean(du.slice(-nTail)); if (Math.abs(duEnd) < 1e-9) duEnd = du[kMax];
-  const dyEnd = mean(dy.slice(-nTail)), K0 = dyEnd / duEnd;
-  const kStep = du.findIndex(v => Math.abs(v) > 0.5 * duMax), tStep = tz[kStep], span = tz[n - 1];
+  const dyEnd = mean(dy.slice(-nTail));
+  const kStep = du.findIndex(v => Math.abs(v) > 0.5 * duMax), tStep = tz[kStep];
   const tFrac = f => { if (Math.abs(dyEnd) < 1e-12) return null; for (let k = kStep; k < n; k++) if (dy[k] / dyEnd >= f) return tz[k]; return null; };
   const t05 = tFrac(0.05), t63 = tFrac(0.632);
   const dead0 = Math.max(t05 !== null ? t05 - tStep : 0.05 * span, 0);
-  let tau0 = Math.max(t63 !== null ? t63 - tStep - dead0 : 0.2 * span, 0.02 * span);
-  if (type === 'PT2') tau0 *= 0.5;
-
+  let K0, tau0;
+  if (type === 'INT') {
+    const i1 = Math.floor(n * 0.8), slope = (dy[n - 1] - dy[i1]) / Math.max(tz[n - 1] - tz[i1], 1e-9);
+    K0 = slope / duEnd; tau0 = 0.05 * span;
+  } else {
+    K0 = dyEnd / duEnd;
+    tau0 = Math.max(t63 !== null ? t63 - tStep - dead0 : 0.2 * span, 0.02 * span);
+    if (type === 'PT2') tau0 *= 0.5;
+  }
   const unpack = p => ({ K: p[0], tau: Math.exp(p[1]), dead: Math.abs(p[2]), z: type === 'PT2' ? Math.exp(p[3]) : 1 });
   const cost = p => {
     const m = unpack(p);
@@ -620,21 +728,22 @@ function identifyModel(t, op, pv, type, maxPoints = 600) {
     let s = 0; for (let k = 0; k < n; k++) { const e = y[k] - dy[k]; s += e * e; } return s;
   };
   const x0 = [K0, Math.log(tau0), dead0].concat(type === 'PT2' ? [0] : []);
-  const step = [0.3 * Math.abs(K0) + 1e-3, 0.5, 0.1 * span + 1e-3].concat(type === 'PT2' ? [0.5] : []);
+  const step = [0.3 * Math.abs(K0) + 1e-4, 0.7, 0.1 * span + 1e-3].concat(type === 'PT2' ? [0.5] : []);
   let best = null, fbest = Infinity;
-  for (let r = 0; r < 3; r++) {
+  for (let r = 0; r < 4; r++) {
     const res = nelderMead(cost, best || x0, step);
     if (res.fx < fbest - 1e-12) { best = res.x; fbest = res.fx; } else break;
   }
   const m = unpack(best);
+  if (type === 'INT' && m.tau < 1e-3 * span) m.tau = 0;
   const yFit = Array.from(simulateOpenLoop(type, m.K, m.tau, m.dead, m.z, tz, du), v => v + y0);
-  const pm = mean(Array.from(pvg)); let ssTot = 0; for (const v of pvg) ssTot += (v - pm) ** 2;
+  const pm = mean(pvg); let ssTot = 0; for (const v of pvg) ssTot += (v - pm) ** 2;
   return { gain: m.K, tau: m.tau, dead: m.dead, damp: m.z, r2: ssTot > 1e-12 ? 1 - fbest / ssTot : NaN,
            t: tz, op: Array.from(opg), pvMeas: Array.from(pvg), pvFit: yFit };
 }
 
 /* =========================================================
-   Diagramm (Canvas, zwei Y-Achsen, Hover-Werte)
+   Diagramm (Canvas): Kurven, Band, 2. Achse, synchronisierte Hover-Werte
    ========================================================= */
 function niceStep(span, count) {
   if (!(span > 0)) return 1;
@@ -646,18 +755,23 @@ function ticks(lo, hi, count) {
   for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-9; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
   return { list: out, dec: Math.max(0, -Math.floor(Math.log10(st) + 1e-9)) };
 }
-function rangeOf(arrs, minPad) {
+function rangeOf(arrs, minPad = 0) {
   let lo = Infinity, hi = -Infinity;
-  for (const a of arrs) for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  for (const a of arrs) for (const v of a) if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
   if (!isFinite(lo)) return [0, 1];
-  const r = hi - lo, pad = r > 1e-9 ? Math.max(0.08 * r, minPad || 0) : Math.max(Math.abs(hi) * 0.01, 0.5);
+  const r = hi - lo, pad = r > 1e-9 ? Math.max(0.08 * r, minPad) : Math.max(Math.abs(hi) * 0.01, 0.5);
   return [lo - pad, hi + pad];
 }
 class Chart {
   constructor(canvas) {
-    this.c = canvas; this.cfg = null; this.hover = null;
-    canvas.addEventListener('mousemove', e => { this.hover = e.clientX - canvas.getBoundingClientRect().left; this.draw(); });
-    canvas.addEventListener('mouseleave', () => { this.hover = null; this.draw(); });
+    this.c = canvas; this.cfg = null; this.hx = null; this.links = []; this.geo = null;
+    canvas.addEventListener('mousemove', e => {
+      const g = this.geo; if (!g) return;
+      const px = e.clientX - canvas.getBoundingClientRect().left;
+      const hx = px >= g.L && px <= g.L + g.pw ? g.xa + (px - g.L) / g.pw * (g.xb - g.xa) : null;
+      [this, ...this.links].forEach(ch => { ch.hx = hx; ch.draw(); });
+    });
+    canvas.addEventListener('mouseleave', () => [this, ...this.links].forEach(ch => { ch.hx = null; ch.draw(); }));
     new ResizeObserver(() => this.draw()).observe(canvas);
   }
   set(cfg) { this.cfg = cfg; this.draw(); }
@@ -667,38 +781,42 @@ class Chart {
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (!cfg) return;
-    const hasR = cfg.right && cfg.right.length;
-    const L = 58, R = hasR ? 54 : 16, T = 30, B = 40, pw = W - L - R, ph = H - T - B;
+    const hasR = !!(cfg.right && cfg.right.length);
+    const L = 62, R = hasR ? 54 : 18, T = 28, B = cfg.xLabel ? 38 : 22, pw = W - L - R, ph = H - T - B;
     const x = cfg.x, xa = x[0], xb = x[x.length - 1] > xa ? x[x.length - 1] : xa + 1;
+    this.geo = { L, pw, xa, xb };
     const [la, lb] = cfg.leftRange, [ra, rb] = hasR ? cfg.rightRange : [0, 1];
     const X = v => L + (v - xa) / (xb - xa) * pw, YL = v => T + (1 - (v - la) / (lb - la)) * ph, YR = v => T + (1 - (v - ra) / (rb - ra)) * ph;
-    const font = '12px system-ui,-apple-system,"Segoe UI",sans-serif';
-    g.font = font; g.lineWidth = 1;
-    // Gitter + Achsen
-    const tx = ticks(xa, xb, Math.max(3, Math.floor(pw / 80))), tl = ticks(la, lb, Math.max(3, Math.floor(ph / 45)));
-    g.strokeStyle = '#e8ecf0'; g.fillStyle = '#68727e';
-    g.textAlign = 'center'; g.textBaseline = 'top';
-    for (const v of tx.list) { const px = X(v); g.beginPath(); g.moveTo(px, T); g.lineTo(px, T + ph); g.stroke(); g.fillText(fmt(v, tx.dec), px, T + ph + 6); }
+    g.font = '12px system-ui,-apple-system,"Segoe UI",sans-serif'; g.lineWidth = 1;
+    const tx = ticks(xa, xb, Math.max(3, Math.floor(pw / 80))), tl = ticks(la, lb, Math.max(2, Math.floor(ph / 42)));
+    g.strokeStyle = '#e8ecf0'; g.fillStyle = '#68727e'; g.textAlign = 'center'; g.textBaseline = 'top';
+    for (const v of tx.list) { const px = X(v); g.beginPath(); g.moveTo(px, T); g.lineTo(px, T + ph); g.stroke(); g.fillText(fmt(v, tx.dec), px, T + ph + 5); }
     g.textAlign = 'right'; g.textBaseline = 'middle';
     for (const v of tl.list) { const py = YL(v); g.beginPath(); g.moveTo(L, py); g.lineTo(L + pw, py); g.stroke(); g.fillText(fmt(v, tl.dec), L - 6, py); }
     if (hasR) {
-      const tr = ticks(ra, rb, Math.max(3, Math.floor(ph / 45)));
+      const tr = ticks(ra, rb, Math.max(2, Math.floor(ph / 42)));
       g.textAlign = 'left'; g.fillStyle = cfg.right[0].color;
       for (const v of tr.list) g.fillText(fmt(v, tr.dec), L + pw + 6, YR(v));
     }
     g.strokeStyle = '#b9c1ca'; g.strokeRect(L + .5, T + .5, pw, ph);
     g.fillStyle = '#68727e'; g.textAlign = 'center'; g.textBaseline = 'bottom';
-    g.fillText(cfg.xLabel || '', L + pw / 2, H - 2);
+    if (cfg.xLabel) g.fillText(cfg.xLabel, L + pw / 2, H - 2);
     g.save(); g.translate(13, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'middle'; g.fillText(cfg.leftLabel || '', 0, 0); g.restore();
     if (hasR) { g.save(); g.translate(W - 10, T + ph / 2); g.rotate(Math.PI / 2); g.textBaseline = 'middle'; g.fillStyle = cfg.right[0].color; g.fillText(cfg.rightLabel || '', 0, 0); g.restore(); }
-    // Kurven
-    const all = cfg.left.map(s => [s, YL]).concat(hasR ? cfg.right.map(s => [s, YR]) : []);
     g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+    const big = (lb - la) * 1e3;
+    for (const b of cfg.bands || []) {
+      g.fillStyle = b.color; g.beginPath();
+      for (let i = 0; i < x.length; i++) { const px = X(x[i]), py = YL(clamp(b.hi[i], la - big, lb + big)); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+      for (let i = x.length - 1; i >= 0; i--) g.lineTo(X(x[i]), YL(clamp(b.lo[i], la - big, lb + big)));
+      g.closePath(); g.fill();
+    }
+    const all = cfg.left.map(s => [s, YL]).concat(hasR ? cfg.right.map(s => [s, YR]) : []);
     for (const [s, Y] of all) {
       g.strokeStyle = s.color; g.lineWidth = s.width || 1.6; g.setLineDash(s.dash || []); g.lineJoin = 'round';
       g.beginPath(); let prev = null;
       for (let i = 0; i < x.length; i++) {
-        const px = X(x[i]), py = Y(s.y[i]);
+        const px = X(x[i]), py = clamp(Y(s.y[i]), -1e5, 1e5);
         if (i === 0) g.moveTo(px, py); else { if (s.step) g.lineTo(px, prev); g.lineTo(px, py); }
         prev = py;
       }
@@ -711,60 +829,98 @@ class Chart {
       g.strokeStyle = s.color; g.lineWidth = 3; g.setLineDash(s.dash || []); g.beginPath(); g.moveTo(lx, 14); g.lineTo(lx + 18, 14); g.stroke(); g.setLineDash([]);
       g.fillStyle = '#1c2530'; g.fillText(s.label, lx + 23, 14); lx += 23 + g.measureText(s.label).width + 16;
     }
+    for (const b of cfg.bands || []) { g.fillStyle = b.color; g.fillRect(lx, 9, 18, 10); g.fillStyle = '#1c2530'; g.fillText(b.label, lx + 23, 14); lx += 23 + g.measureText(b.label).width + 16; }
     // Hover
-    if (this.hover !== null && this.hover >= L && this.hover <= L + pw) {
-      const xv = xa + (this.hover - L) / pw * (xb - xa);
-      let lo = 0, hi = x.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (x[m] < xv) lo = m; else hi = m; }
-      const i = Math.abs(x[lo] - xv) <= Math.abs(x[hi] - xv) ? lo : hi, px = X(x[i]);
+    if (this.hx !== null && this.hx >= xa && this.hx <= xb) {
+      let lo = 0, hi = x.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (x[m] < this.hx) lo = m; else hi = m; }
+      const i = Math.abs(x[lo] - this.hx) <= Math.abs(x[hi] - this.hx) ? lo : hi, px = X(x[i]);
       g.strokeStyle = '#9aa4ae'; g.setLineDash([4, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(px, T); g.lineTo(px, T + ph); g.stroke(); g.setLineDash([]);
-      const lines = [[`t = ${fmt(x[i], 3)} min`, '#1c2530']];
+      const lines = [[`t = ${fmt(x[i], 2)} min`, '#1c2530']];
       for (const [s, Y] of all) {
         g.fillStyle = s.color; g.beginPath(); g.arc(px, clamp(Y(s.y[i]), T, T + ph), 3.5, 0, 2 * Math.PI); g.fill();
-        lines.push([`${s.label}: ${fmt(s.y[i], s.nd !== undefined ? s.nd : 3)}`, s.color]);
+        lines.push([`${s.label}: ${fmt(s.y[i], s.nd ?? 3)}`, s.color]);
       }
-      const bw = Math.max(...lines.map(l => g.measureText(l[0]).width)) + 16, bh = lines.length * 17 + 8;
-      let bx = px + 12; if (bx + bw > L + pw) bx = px - 12 - bw; const by = T + 8;
+      const bw = Math.max(...lines.map(l => g.measureText(l[0]).width)) + 16, bh = lines.length * 17 + 6;
+      let bx = px + 12; if (bx + bw > L + pw) bx = px - 12 - bw;
+      const by = T + 6;
       g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#cfd6dd'; g.fillRect(bx, by, bw, bh); g.strokeRect(bx + .5, by + .5, bw, bh);
-      lines.forEach((l, k) => { g.fillStyle = l[1]; g.fillText(l[0], bx + 8, by + 13 + k * 17); });
+      lines.forEach((l, k) => { g.fillStyle = l[1]; g.fillText(l[0], bx + 8, by + 12 + k * 17); });
     }
   }
 }
 
 /* =========================================================
-   Zustand / Eingaben
+   Eingaben / Zustand
    ========================================================= */
-const PID_DEF = { eq: 'EqB', rev: false, Kc: 0.5, Ti: 12, Td: 0, df: 0 };
+const PID_DEF = { eq: 'EqB', act: 'REVERSE', K: 0.5, T1: 12, T2: 0 };
 const DEFAULTS = {
-  model: 'PT2', gain: 1.954, tau: 6, dead: 1, damp: 1,
-  lrv: 0, urv: 200, opmin: 0, opmax: 100,
-  sp0: 102, op0: 52, op0auto: true,
-  mode: 'SP', step: 1, tstep: 1, dt: 0.01, tend: 60,
-  imcMode: 'normal', imcCtrl: 'PI', sameScale: true,
+  model: 'PT2', gain: 1.954, tau: 6, dead: 1, damp: 1, lrv: 0, urv: 200,
+  form: 'interactive', alpha: 0.0625, sp0: 100, op0: 50, opmin: 0, opmax: 100,
+  robOn: true, uncG: 30, uncT: 25, uncD: 50, dt: 0.01,
+  mode: 'SP', step: 1, tstep: 1, tend: 60,
+  imcCtrl: 'PI', imcPreset: 'normal', lam: 12,
 };
 for (const s of ['b', 'a']) for (const k in PID_DEF) DEFAULTS[`${s}_${k}`] = PID_DEF[k];
-const STORE = 'pidTuningSimulator.v1';
+const STORE = 'pidTuningSimulator.v2';
 
-function buildPidCard(side, title) {
-  const p = side;
-  $(`pid-${side}`).innerHTML = `
-    <h3>${title}</h3>
-    <label class="f"><span>Gleichung</span><select id="${p}_eq">${['EqA', 'EqB', 'EqC', 'EqD', 'EqE'].map(e => `<option>${e}</option>`).join('')}</select></label>
-    <label class="f chk"><input type="checkbox" id="${p}_rev"><span>Reverse (Wirkrichtung umkehren)</span></label>
-    <label class="f"><span>Kc (%OP/%PV)</span><input type="text" inputmode="decimal" id="${p}_Kc"></label>
-    <label class="f"><span>Ti (min)</span><input type="text" inputmode="decimal" id="${p}_Ti"></label>
-    <label class="f"><span>Td (min)</span><input type="text" inputmode="decimal" id="${p}_Td"></label>
-    <label class="f"><span>D-Filter (min)</span><input type="text" inputmode="decimal" id="${p}_df"></label>`;
+function pidCard(side) {
+  const a = side === 'a', p = side;
+  const sl = id => a ? `<input type="range" id="${id}_sl" min="0" max="1000" step="1">` : '';
+  return `
+    <div class="step"><span class="num">${a ? 3 : 2}</span>${a ? 'Neues Tuning' : 'Aktueller Regler'}
+      <span class="sub">${a ? 'blau im Diagramm' : 'Werte aus dem DCS · orange im Diagramm'}</span></div>
+    <div class="pair">
+      <label class="f"><span>CTLEQN</span><select id="${p}_eq">${['EqA', 'EqB', 'EqC', 'EqD', 'EqE'].map(e => `<option>${e}</option>`).join('')}</select></label>
+      <label class="f"><span>CTLACTN</span><select id="${p}_act"><option>REVERSE</option><option>DIRECT</option></select></label>
+    </div>
+    <div id="warn_${p}"></div>
+    <label class="f"><span>K<small>Verstärkung, %/%</small></span><input type="text" inputmode="decimal" id="${p}_K"></label>${sl(p + '_K')}
+    <label class="f"><span>T1<small>Nachstellzeit, min (0 = kein I)</small></span><input type="text" inputmode="decimal" id="${p}_T1"></label>${sl(p + '_T1')}
+    <label class="f"><span>T2<small>Vorhaltzeit, min (0 = kein D)</small></span><input type="text" inputmode="decimal" id="${p}_T2"></label>${sl(p + '_T2')}
+    ${a ? `
+    <div class="row" style="margin-top:6px">
+      <button class="small" id="btnB2A">← Aktuellen Regler übernehmen</button>
+      <button class="small" id="btnA2B">Als aktuellen Regler setzen</button>
+    </div>
+    <div class="imc">
+      <div class="row"><b>IMC-Tuning</b>
+        <select id="imcCtrl" title="Reglertyp"><option>PI</option><option>PID</option></select>
+        <select id="imcPreset" title="Wie schnell soll der Regelkreis werden?"><option value="conservative">ruhig</option><option value="normal">normal</option><option value="aggressive">schnell</option><option value="custom">eigenes λ</option></select>
+        <span>λ</span><input type="text" inputmode="decimal" id="lam" title="Zielzeitkonstante des geschlossenen Kreises (min)"><span>min</span>
+        <button class="primary small" id="btnImc">berechnen</button>
+      </div>
+      <div class="hint" id="imcInfo">λ = gewünschte Zeitkonstante des Regelkreises – größer ist ruhiger und robuster.</div>
+    </div>` : ''}`;
 }
-buildPidCard('b', 'PID vorher <span class="caption">(aktuell im DCS)</span>');
-buildPidCard('a', 'PID nachher <span class="caption">(neu)</span>');
+$('pid-b').innerHTML = pidCard('b');
+$('pid-a').innerHTML = pidCard('a');
+
+/* Schieberegler (K, T1 logarithmisch Faktor 1/10…10; T2 linear) */
+const SLIDERS = ['a_K', 'a_T1', 'a_T2'];
+function sliderRef(id) {
+  const v = parseNum($(id).value), sl = $(id + '_sl'); if (!sl) return;
+  if (id === 'a_T2') {
+    const t1 = parseNum($('a_T1').value);
+    sl.dataset.max = Math.max(isFinite(v) ? 3 * v : 0, isFinite(t1) ? t1 / 2 : 0, 0.5);
+    sl.value = isFinite(v) ? 1000 * v / sl.dataset.max : 0;
+  } else {
+    sl.dataset.ref = isFinite(v) && v > 0 ? v : 1;
+    sl.value = isFinite(v) && v > 0 ? 500 + 500 * Math.log10(v / sl.dataset.ref) : 500;
+  }
+}
+function sliderVal(id) {
+  const sl = $(id + '_sl'), p = +sl.value;
+  return id === 'a_T2' ? sl.dataset.max * p / 1000 : sl.dataset.ref * Math.pow(10, (p - 500) / 500);
+}
 
 function setField(k, v) {
   const el = $(k); if (!el) return;
   if (el.type === 'checkbox') el.checked = !!v;
   else if (el.tagName === 'SELECT') el.value = v;
   else el.value = typeof v === 'number' ? fmtIn(v) : v;
+  if (SLIDERS.includes(k)) { sliderRef(k); if (k === 'a_T1') sliderRef('a_T2'); }
 }
-function writeState(s) { for (const k in s) setField(k, s[k]); }
+function writeState(s) { for (const k in s) setField(k, s[k]); SLIDERS.forEach(sliderRef); }
 function readState() {
   const s = {}; let ok = true;
   for (const k in DEFAULTS) {
@@ -772,129 +928,170 @@ function readState() {
     if (el.type === 'checkbox') s[k] = el.checked;
     else if (el.tagName === 'SELECT') s[k] = el.value;
     else {
-      const v = parseNum(el.value); const bad = !isFinite(v);
-      el.classList.toggle('bad', bad && !el.disabled); if (bad && !el.disabled) ok = false; s[k] = v;
+      const v = parseNum(el.value), bad = !isFinite(v) && !el.disabled;
+      el.classList.toggle('bad', bad); if (bad) ok = false; s[k] = v;
     }
   }
   return { s, ok };
 }
+const pidOf = (s, side) => ({ eq: s[`${side}_eq`], act: s[`${side}_act`], K: s[`${side}_K`], T1: s[`${side}_T1`], T2: s[`${side}_T2`] });
+function setPid(side, p) { for (const k of ['eq', 'act', 'K', 'T1', 'T2']) if (p[k] !== undefined) setField(`${side}_${k}`, p[k]); }
 function persist(s) { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) { } }
 function loadStored() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
-function pidOf(s, side) { return { eq: s[`${side}_eq`], reverse: s[`${side}_rev`], Kc: s[`${side}_Kc`], Ti: s[`${side}_Ti`], Td: s[`${side}_Td`], df: s[`${side}_df`] }; }
-function setPid(side, p) {
-  const map = { eq: 'eq', reverse: 'rev', rev: 'rev', Kc: 'Kc', Ti: 'Ti', Td: 'Td', df: 'df' };
-  for (const k in p) if (map[k]) setField(`${side}_${map[k]}`, p[k]);
-}
 
 /* =========================================================
    Haupt-Simulation + Darstellung
    ========================================================= */
-const chartB = new Chart($('chartB')), chartA = new Chart($('chartA')), chartI = new Chart($('chartIdent'));
+const chartPV = new Chart($('chartPV')), chartOP = new Chart($('chartOP')), chartI = new Chart($('chartIdent'));
+chartPV.links = [chartOP]; chartOP.links = [chartPV];
 let last = null;
 
 function validate(s) {
-  if (Math.abs(s.urv - s.lrv) < 1e-9) return 'PV URV und LRV dürfen nicht gleich sein.';
-  if (s.opmax <= s.opmin) return 'OP Max muss größer als OP Min sein.';
-  if (!(s.tau > 0)) return 'Tau muss größer als 0 sein.';
-  if (s.dead < 0) return 'Totzeit darf nicht negativ sein.';
-  if (s.model === 'PT2' && !(s.damp > 0)) return 'Dämpfung ζ muss größer als 0 sein.';
+  if (Math.abs(s.urv - s.lrv) < 1e-9) return 'PVEUHI und PVEULO dürfen nicht gleich sein.';
+  if (s.opmax <= s.opmin) return 'OP max muss größer als OP min sein.';
+  if (s.model !== 'INT' && !(s.tau > 0)) return 'Die Zeitkonstante τ muss größer als 0 sein.';
+  if (s.tau < 0 || s.dead < 0) return 'τ und Totzeit dürfen nicht negativ sein.';
+  if (s.model === 'PT2' && !(s.damp > 0)) return 'Die Dämpfung ζ muss größer als 0 sein.';
   if (!(s.dt > 0) || !(s.tend > s.dt)) return 'dt muss > 0 und die Dauer größer als dt sein.';
-  if (s.tend / s.dt > 400000) return 'Zu viele Simulationsschritte (Dauer/dt > 400.000) – bitte dt vergrößern.';
-  for (const side of ['b', 'a']) if (s[`${side}_Ti`] < 0 || s[`${side}_Td`] < 0 || s[`${side}_df`] < 0) return 'Ti, Td und D-Filter dürfen nicht negativ sein.';
+  if (s.tend / s.dt > 200000) return 'Zu viele Simulationsschritte (Dauer/dt > 200.000) – bitte dt vergrößern.';
+  if (s.alpha < 0 || s.alpha > 1) return 'α muss zwischen 0 und 1 liegen.';
+  if (s.uncG < 0 || s.uncG >= 100 || s.uncT < 0 || s.uncT >= 100 || s.uncD < 0) return 'Modellfehler: Gain und τ zwischen 0 und 99 %, Totzeit ≥ 0 %.';
+  for (const side of ['b', 'a']) {
+    const p = pidOf(s, side), nm = side === 'a' ? 'Neues Tuning' : 'Aktueller Regler';
+    if (p.K < 0) return `${nm}: K darf nicht negativ sein (die Richtung stellt man über CTLACTN ein).`;
+    if (p.T1 < 0 || p.T2 < 0) return `${nm}: T1 und T2 dürfen nicht negativ sein.`;
+    if (p.eq === 'EqD' && !(p.T1 > 0)) return `${nm}: EqD (nur I-Anteil) braucht T1 &gt; 0.`;
+  }
   return '';
+}
+function uiUpdate() {
+  const m = $('model').value;
+  $('rowDamp').classList.toggle('hidden', m !== 'PT2'); $('damp').disabled = m !== 'PT2';
+  $('lblGain').innerHTML = m === 'INT' ? 'Integrationsrate Ki<small>EU/min pro %OP</small>' : 'Gain<small>EU pro %OP</small>';
+  $('lblTau').innerHTML = m === 'INT' ? 'Verzögerung τ<small>min, 0 = keine</small>' : 'Zeitkonstante τ<small>min</small>';
+  $('lblStep').textContent = $('mode').value === 'SP' ? 'Sprung (EU)' : 'Störung (%OP)';
 }
 
 function run() {
-  $('damp').disabled = $('model').value !== 'PT2';
-  $('stepLabel').textContent = $('mode').value === 'SP' ? 'SP-Sprung (EU)' : 'OP-Sprung (%)';
+  uiUpdate();
   const { s, ok } = readState();
   persist(s);
   if (!ok) { msg($('simMsg'), 'err', 'Ungültige Eingabe (rot markiert). Dezimalzahlen mit Komma oder Punkt.'); return; }
   const err = validate(s); if (err) { msg($('simMsg'), 'err', err); return; }
   msg($('simMsg'), '', '');
+  if (s.imcPreset !== 'custom') setField('lam', +lambdaPreset(s, s.imcPreset).toPrecision(3));
 
-  let op0 = s.op0; $('op0info').textContent = '';
-  if (s.op0auto) {
-    if (Math.abs(s.gain) < 1e-12) $('op0info').textContent = 'Gain = 0 → OP0 wird wie eingegeben verwendet.';
-    else { op0 = clamp(s.sp0 / s.gain, s.opmin, s.opmax); $('op0info').textContent = `verwendet: OP0 = ${fmt(op0, 2)} %`; }
+  // Wirkrichtung prüfen
+  for (const side of ['b', 'a']) {
+    const want = correctAction(s.gain), have = s[`${side}_act`];
+    $(`warn_${side}`).innerHTML = have !== want
+      ? `<div class="msg warn">⚠ Wirkrichtung passt nicht zum Prozess: Gain ${s.gain >= 0 ? '&gt;' : '&lt;'} 0 braucht <b>${want}</b>, sonst läuft der Regelkreis weg.
+         <button class="small" data-fixact="${side}">auf ${want} setzen</button></div>` : '';
   }
-  const common = { model: s.model, gain: s.gain, tau: s.tau, dead: s.dead, damp: s.damp, lrv: s.lrv, urv: s.urv,
-    opmin: s.opmin, opmax: s.opmax, sp0: s.sp0, op0, mode: s.mode, step: s.step, tstep: s.tstep, dt: s.dt, tend: s.tend };
-  const res = { b: simulateCase({ ...common, ...pidOf(s, 'b') }), a: simulateCase({ ...common, ...pidOf(s, 'a') }) };
-  const mf = s.mode === 'SP' ? metricsServo : metricsDist;
-  const met = { b: mf(res.b, s.tstep), a: mf(res.a, s.tstep) };
-  last = { s, res, met };
+  document.querySelectorAll('[data-fixact]').forEach(b => b.onclick = () => { setField(`${b.dataset.fixact}_act`, correctAction(s.gain)); run(); });
+
+  const base = { model: s.model, gain: s.gain, tau: s.tau, dead: s.dead, damp: s.damp, lrv: s.lrv, urv: s.urv,
+    form: s.form, alpha: s.alpha, sp0: s.sp0, op0: clamp(s.op0, s.opmin, s.opmax), opmin: s.opmin, opmax: s.opmax,
+    dt: s.dt, tend: s.tend, mode: s.mode, step: s.step, tstep: s.tstep, uncG: s.uncG, uncT: s.uncT, uncD: s.uncD };
+  const res = {}, met = {}, rob = {};
+  for (const side of ['b', 'a']) {
+    const c = { ...base, ...pidOf(s, side) };
+    res[side] = simulate(c);
+    met[side] = metrics(res[side], c);
+    rob[side] = s.robOn ? robustness(c, res[side], met[side]) : null;
+  }
+  last = { s, res, met, rob };
+
+  // Gesamturteil
+  $('verdicts').innerHTML = [['b', 'Aktuell', 'var(--c-b)'], ['a', 'Neu', 'var(--c-a)']].map(([k, name, col]) => {
+    const [txt, cls] = verdict(s, met[k], rob[k]);
+    return `<div class="verdict"><span class="sw" style="background:${col}"></span>${name}: <span class="pill ${cls}">${txt}</span></div>`;
+  }).join('') + (s.robOn ? '' : '<span class="caption">Robustheitsprüfung ist aus (erweiterte Einstellungen).</span>');
 
   // Diagramme
-  const lr = {}, rr = {};
-  for (const k of ['b', 'a']) {
-    lr[k] = rangeOf([res[k].sp, res[k].pv]);
-    const [olo, ohi] = opRange(res[k].op), pad = Math.max(1, 0.1 * Math.max(1e-6, ohi - olo));
-    let lo = Math.max(s.opmin, olo - pad), hi = Math.min(s.opmax, ohi + pad);
-    if (hi - lo < 2) { const mid = (hi + lo) / 2; lo = Math.max(s.opmin, mid - 1.5); hi = Math.min(s.opmax, mid + 1.5); }
-    rr[k] = [lo, hi];
-  }
-  if (s.sameScale) {
-    const L = [Math.min(lr.b[0], lr.a[0]), Math.max(lr.b[1], lr.a[1])], R = [Math.min(rr.b[0], rr.a[0]), Math.max(rr.b[1], rr.a[1])];
-    lr.b = lr.a = L; rr.b = rr.a = R;
-  }
-  for (const [k, ch] of [['b', chartB], ['a', chartA]]) {
-    const r = res[k];
-    ch.set({ x: r.t, xLabel: 't [min]', leftLabel: 'PV / SP [EU]', rightLabel: 'OP [%]', leftRange: lr[k], rightRange: rr[k],
-      left: [{ label: 'SP', y: r.sp, color: '#7a8591', width: 1.8, step: true, dash: [6, 4] }, { label: 'PV', y: r.pv, color: '#1f6feb', width: 2.6 }],
-      right: [{ label: 'OP', y: r.op, color: '#1a8f3c', width: 1.8, nd: 2 }] });
-  }
+  const { t, sp } = res.a;
+  const left = [
+    { label: 'SP', y: sp, color: '#7a8591', width: 1.6, step: true, dash: [6, 4] },
+    { label: 'PV aktuell', y: res.b.pv, color: '#e8590c', width: 2 },
+    { label: 'PV neu', y: res.a.pv, color: '#1f6feb', width: 2.6 }];
+  const bands = rob.a ? [{ lo: rob.a.lo, hi: rob.a.hi, color: 'rgba(31,111,235,.14)', label: 'neu bei Modellfehlern' }] : [];
+  const lr = rangeOf([sp, res.b.pv, res.a.pv, ...(rob.a && !rob.a.anyUnstable ? [rob.a.lo, rob.a.hi] : [])]);
+  chartPV.set({ x: t, leftLabel: 'PV / SP [EU]', leftRange: lr, left, bands });
+  const orr = rangeOf([res.b.op, res.a.op], 0.5);
+  chartOP.set({ x: t, xLabel: 't [min]', leftLabel: 'OP [%]', leftRange: [Math.max(s.opmin - 2, orr[0]), Math.min(s.opmax + 2, orr[1])],
+    left: [{ label: 'OP aktuell', y: res.b.op, color: '#e8590c', width: 1.8, nd: 2 }, { label: 'OP neu', y: res.a.op, color: '#1f6feb', width: 2.2, nd: 2 }] });
 
   // Kennzahlen
-  const keys = s.mode === 'SP' ? SERVO_KEYS : DIST_KEYS;
-  let html = '<tr><th>Kennzahl</th><th>Vorher</th><th>Nachher</th></tr>';
-  for (const [k, label, nd, better] of keys) {
+  const robTxt = (k, key) => {
+    if (!rob[k]) return '—';
+    if (rob[k].anyUnstable) return `instabil · ${rob[k].rating}`;
+    return key === 'robOS' ? `${fmt(rob[k].worstOS, 1)} % · ${rob[k].rating}` : `${fmt(rob[k].worstDev, 3)} EU · ${rob[k].rating}`;
+  };
+  const main = s.mode === 'SP'
+    ? [['overshoot', 'Überschwingen [%]', 1, 'low'], ['settling', 'Einschwingzeit ±2 % [min]', 2, 'low'], ['sse', 'Bleibende Abweichung [EU]', 3, 'abs'],
+       ['travel', 'Ventilweg Σ|ΔOP| [%]', 1, 'low'], ['robOS', 'Überschwingen Worst Case', 0, 'rob']]
+    : [['maxdev', 'Max. Abweichung [EU]', 3, 'low'], ['recovery', 'Ausregelzeit ±5 % [min]', 2, 'low'], ['sse', 'Bleibende Abweichung [EU]', 3, 'abs'],
+       ['travel', 'Ventilweg Σ|ΔOP| [%]', 1, 'low'], ['robDev', 'Max. Abweichung Worst Case', 0, 'rob']];
+  const more = (s.mode === 'SP' ? [['rise', 'Anstiegszeit 10–90 % [min]', 2, 'low']] : [])
+    .concat([['iae', 'IAE [EU·min]', 3, 'low'], ['ise', 'ISE [EU²·min]', 3, 'low'], ['itae', 'ITAE [EU·min²]', 3, 'low'], ['opmax', 'OP max [%]', 2, null], ['opmin', 'OP min [%]', 2, null]]);
+  const rk = { gut: 0, grenzwertig: 1, kritisch: 2 };
+  const table = keys => '<tr><th>Kennzahl</th><th>Aktuell</th><th>Neu</th></tr>' + keys.map(([k, label, nd, better]) => {
+    if (better === 'rob') {
+      let cls = ''; if (rob.a && rob.b) cls = rk[rob.a.rating] < rk[rob.b.rating] ? 'better' : rk[rob.a.rating] > rk[rob.b.rating] ? 'worse' : '';
+      return `<tr><td>${label}</td><td>${robTxt('b', k)}</td><td class="${cls}">${robTxt('a', k)}</td></tr>`;
+    }
     const vb = met.b[k], va = met.a[k]; let cls = '';
     if (better) {
-      const nb = vb === null ? Infinity : (better === 'abs' ? Math.abs(vb) : vb), na = va === null ? Infinity : (better === 'abs' ? Math.abs(va) : va);
-      const thr = Math.max(Math.abs(nb), Math.abs(na)) * 0.02 + 1e-9;
-      if (isFinite(nb) || isFinite(na)) { if (na < nb - thr) cls = 'better'; else if (na > nb + thr) cls = 'worse'; }
+      const nb = vb === null ? Infinity : better === 'abs' ? Math.abs(vb) : vb, na = va === null ? Infinity : better === 'abs' ? Math.abs(va) : va;
+      const thr = Math.max(isFinite(nb) ? Math.abs(nb) : 0, isFinite(na) ? Math.abs(na) : 0) * 0.03 + 1e-6;
+      if (na < nb - thr) cls = 'better'; else if (na > nb + thr) cls = 'worse';
     }
     const show = v => v === null ? '<span title="im Simulationszeitraum nicht erreicht">nicht erreicht</span>' : fmt(v, nd);
-    html += `<tr><td>${label}</td><td>${show(vb)}</td><td class="${cls}">${show(va)}</td></tr>`;
-  }
-  $('metrics').innerHTML = html;
+    return `<tr><td>${label}</td><td>${show(vb)}</td><td class="${cls}">${show(va)}</td></tr>`;
+  }).join('');
+  $('metrics').innerHTML = table(main);
+  $('metricsMore').innerHTML = table(more);
 
   // Vorschläge
-  const { rec, nw } = suggest(s.model, s.tau, pidOf(s, 'a'), met.a);
+  const { rec, nw } = suggest(s, pidOf(s, 'a'), met.a, rob.a);
   last.suggested = nw;
-  let sh = s.mode !== 'SP' ? '<div class="msg info">Die Vorschlagsregeln sind für den SP-Sprung ausgelegt – im Störungs-Modus nur eingeschränkt aussagekräftig.</div>' : '';
-  sh += '<ul>' + rec.map(r => `<li>${r.head}${r.subs.length ? '<ul>' + r.subs.map(x => `<li>→ ${x}</li>`).join('') + '</ul>' : ''}</li>`).join('') + '</ul>';
-  $('sugg').innerHTML = sh;
-  $('suggCaption').textContent = `Vorschlag: ${nw.eq}, Kc = ${fmt(nw.Kc, 4)}, Ti = ${fmt(nw.Ti)} min, Td = ${fmt(nw.Td)} min, D-Filter = ${fmt(nw.df)} min`;
+  $('sugg').innerHTML = '<ul>' + rec.map(r => `<li>${r.head}${r.subs.length ? '<ul>' + r.subs.map(x => `<li>→ ${x}</li>`).join('') + '</ul>' : ''}</li>`).join('') + '</ul>';
+  $('suggCaption').textContent = `Vorschlag: ${nw.eq}, ${nw.act}, K = ${fmt(nw.K, 4)}, T1 = ${fmt(nw.T1)} min, T2 = ${fmt(nw.T2)} min`;
 }
 let runTimer = null;
-function scheduleRun() { clearTimeout(runTimer); runTimer = setTimeout(run, 120); }
+function scheduleRun(ms = 120) { clearTimeout(runTimer); runTimer = setTimeout(run, ms); }
 
-/* ---------- Ereignisse Tuning ---------- */
-document.querySelectorAll('aside input, aside select, #tab-tune input, #tab-tune select').forEach(el => {
-  if (el.type === 'file') return;
-  el.addEventListener('input', scheduleRun); el.addEventListener('change', scheduleRun);
+/* ---------- Ereignisse ---------- */
+document.querySelectorAll('#tab-tune input, #tab-tune select').forEach(el => {
+  if (el.type === 'range') return;
+  el.addEventListener('input', () => scheduleRun());
+  el.addEventListener('change', () => { if (SLIDERS.includes(el.id)) { sliderRef(el.id); if (el.id === 'a_T1') sliderRef('a_T2'); } scheduleRun(); });
 });
+SLIDERS.forEach(id => $(id + '_sl').addEventListener('input', () => {
+  $(id).value = fmtIn(sliderVal(id), 3); $(id).classList.remove('bad'); scheduleRun(30);
+}));
+$('lam').addEventListener('input', () => { $('imcPreset').value = 'custom'; });
 $('btnImc').onclick = () => {
   const { s, ok } = readState(); if (!ok) return;
-  const r = imcTune(s.model, s.gain, s.tau, s.dead, s.urv - s.lrv, s.imcMode, s.imcCtrl, s.damp);
-  setPid('a', { Kc: r.Kc, Ti: r.Ti, Td: r.Td });
-  $('imcInfo').textContent = `λ = ${fmt(r.lam)} min → Kc = ${fmt(r.Kc, 4)}, Ti = ${fmt(r.Ti)} min, Td = ${fmt(r.Td)} min (in „Nachher“ eingetragen)`;
-  run();
+  const err = validate(s); if (err) { $('imcInfo').innerHTML = err; return; }
+  const lam = s.imcPreset === 'custom' ? s.lam : lambdaPreset(s, s.imcPreset);
+  if (!(lam > 0)) { $('imcInfo').textContent = 'λ muss größer als 0 sein.'; return; }
+  try {
+    const r = imcTune(s, lam, s.imcCtrl);
+    setPid('a', { K: r.K, T1: r.T1, T2: r.T2, act: correctAction(s.gain), eq: s.a_eq === 'EqE' || s.a_eq === 'EqD' ? 'EqB' : s.a_eq });
+    $('imcInfo').innerHTML = `λ = ${fmt(lam, 2)} min → K = ${fmt(r.K, 4)}, T1 = ${fmt(r.T1)} min, T2 = ${fmt(r.T2)} min
+      (${s.form === 'interactive' ? 'interaktive Form' : 'ideale Form'})${r.note ? '<br>' + r.note : ''}`;
+    run();
+  } catch (ex) { $('imcInfo').textContent = ex.message; }
 };
 $('btnB2A').onclick = () => { const { s } = readState(); setPid('a', pidOf(s, 'b')); run(); };
 $('btnA2B').onclick = () => { const { s } = readState(); setPid('b', pidOf(s, 'a')); run(); };
-$('btnApplySugg').onclick = () => {
-  if (!last || !last.suggested) return;
-  setPid('a', last.suggested); run();
-  msg($('simMsg'), 'ok', 'Vorschlag in „PID nachher“ übernommen und neu simuliert.');
-};
+$('btnApplySugg').onclick = () => { if (last && last.suggested) { setPid('a', last.suggested); run(); } };
 $('btnCsv').onclick = () => {
   if (!last) return;
   const { b, a } = last.res, f = (v, d) => v.toFixed(d).replace('.', ',');
-  let out = 't_min;SP_EU;PV_vorher_EU;OP_vorher_pct;PV_nachher_EU;OP_nachher_pct\r\n';
-  for (let i = 0; i < b.t.length; i++) out += [f(b.t[i], 4), f(b.sp[i], 6), f(b.pv[i], 6), f(b.op[i], 4), f(a.pv[i], 6), f(a.op[i], 4)].join(';') + '\r\n';
+  let out = 't_min;SP_EU;PV_aktuell_EU;OP_aktuell_pct;PV_neu_EU;OP_neu_pct\r\n';
+  for (let i = 0; i < a.t.length; i++) out += [f(a.t[i], 4), f(a.sp[i], 6), f(b.pv[i], 6), f(b.op[i], 4), f(a.pv[i], 6), f(a.op[i], 4)].join(';') + '\r\n';
   download('pid_simulation.csv', '﻿' + out, 'text/csv');
 };
 $('btnExport').onclick = () => { const { s } = readState(); download('pid_einstellungen.json', JSON.stringify(s, null, 2), 'application/json'); };
@@ -902,20 +1099,19 @@ $('btnImport').onclick = () => $('importFile').click();
 $('importFile').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   f.text().then(txt => {
-    try { const s = JSON.parse(txt); writeState({ ...DEFAULTS, ...s }); run(); msg($('simMsg'), 'ok', `Einstellungen aus „${esc(f.name)}“ geladen.`); }
-    catch (ex) { msg($('simMsg'), 'err', 'Datei konnte nicht gelesen werden (kein gültiges JSON).'); }
+    try { writeState({ ...DEFAULTS, ...JSON.parse(txt) }); run(); }
+    catch (ex) { alert('Datei konnte nicht gelesen werden (kein gültiges JSON).'); }
   });
   e.target.value = '';
 };
 $('btnReset').onclick = () => { if (confirm('Alle Eingaben auf Standardwerte zurücksetzen?')) { writeState(DEFAULTS); run(); } };
-
-/* ---------- Tabs ---------- */
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
-  for (const id of ['tune', 'ident', 'help']) $(`tab-${id}`).classList.toggle('hidden', b.dataset.tab !== id);
-  if (b.dataset.tab === 'tune') { chartA.draw(); chartB.draw(); }
-  if (b.dataset.tab === 'ident') chartI.draw();
-});
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+  for (const id of ['tune', 'ident', 'help']) $(`tab-${id}`).classList.toggle('hidden', name !== id);
+  [chartPV, chartOP, chartI].forEach(c => c.draw());
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$('goIdent').onclick = () => showTab('ident');
 
 /* =========================================================
    CSV-Import + Identifikation
@@ -932,10 +1128,9 @@ function splitLine(line, sep) {
   out.push(cur.trim()); return out;
 }
 function detectSep(lines) {
-  const sample = lines.slice(0, 20).join('\n');
-  const cnt = s => sample.split(s).length - 1;
-  if (cnt(';') >= lines.slice(0, 20).length) return ';';
-  if (cnt('\t') >= lines.slice(0, 20).length) return '\t';
+  const ls = lines.slice(0, 20), cnt = s => ls.join('\n').split(s).length - 1;
+  if (cnt(';') >= ls.length) return ';';
+  if (cnt('\t') >= ls.length) return '\t';
   return ',';
 }
 function numVal(s, dec) { if (s === undefined) return NaN; s = String(s).trim(); if (dec === ',') s = s.replace(/\./g, '').replace(',', '.'); return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? parseFloat(s) : NaN; }
@@ -945,6 +1140,7 @@ function parseTs(s) {
   if (m) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0), m[7] ? Math.round(+('0.' + m[7]) * 1000) : 0).getTime(); }
   m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?$/);
   if (m) return ((+m[1] * 60 + +m[2]) * 60 + +(m[3] || 0) + (m[4] ? +('0.' + m[4]) : 0)) * 1000;
+  if (!/\d{4}-\d{2}-\d{2}/.test(s)) return NaN;
   const t = Date.parse(s.replace(' ', 'T')); return isNaN(t) ? NaN : t;
 }
 function loadCsvText(text, name) {
@@ -952,63 +1148,63 @@ function loadCsvText(text, name) {
   if (lines.length < 3) { msg($('identMsg'), 'err', 'Die Datei enthält zu wenige Zeilen.'); return; }
   const sepSel = $('csvSep').value, sep = sepSel === 'auto' ? detectSep(lines) : (sepSel === '\\t' ? '\t' : sepSel);
   let rows = lines.map(l => splitLine(l, sep));
-  const first = rows[0], isNumLike = v => /^[-+]?[\d.,]+(e[-+]?\d+)?$/i.test(v) || !isNaN(parseTs(v));
+  const first = rows[0], numLike = v => /^[-+]?[\d.,]+(e[-+]?\d+)?$/i.test(v) || !isNaN(parseTs(v));
   let header;
-  if (first.filter(isNumLike).length < first.length / 2) { header = first.map((h, i) => h || `Spalte ${i + 1}`); rows = rows.slice(1); }
+  if (first.filter(numLike).length < first.length / 2) { header = first.map((h, i) => h || `Spalte ${i + 1}`); rows = rows.slice(1); }
   else header = first.map((_, i) => `Spalte ${i + 1}`);
   const nc = header.length; rows = rows.filter(r => r.length >= Math.min(nc, 3));
   if (nc < 3) { msg($('identMsg'), 'err', `Es wurden nur ${nc} Spalte(n) erkannt – benötigt werden Zeit, OP und PV. Trennzeichen prüfen.`); return; }
-  // Dezimalzeichen
   let dec = $('csvDec').value;
   if (dec === 'auto') {
     const vals = rows.slice(0, 50).flat();
-    const commaNum = vals.filter(v => /^[-+]?\d+,\d+$/.test(v)).length, dotNum = vals.filter(v => /^[-+]?\d+\.\d+$/.test(v)).length;
-    dec = (sep !== ',' && commaNum > dotNum) ? ',' : '.';
+    dec = (sep !== ',' && vals.filter(v => /^[-+]?\d+,\d+$/.test(v)).length > vals.filter(v => /^[-+]?\d+\.\d+$/.test(v)).length) ? ',' : '.';
   }
   csv = { header, rows, dec, sep, name };
-  // Spalten automatisch wählen
   const pick = (re, fb) => { const i = header.findIndex(h => re.test(h)); return i >= 0 ? i : fb; };
   const iT = pick(/zeit|time|date|datum|^t$|^t[ _\[]|stamp/i, 0);
   const iOp = pick(/(^|[^a-z])(op|out|mv|stell|ventil|valve)/i, iT === 1 ? 0 : 1);
-  const iPv = pick(/(^|[^a-z])(pv|cv|ist|meas|mess)/i, [0, 1, 2].find(i => i !== iT && i !== iOp));
+  const iPv = pick(/(^|[^a-z])(pv|cv|ist|meas|mess|stand|level|temp)/i, [0, 1, 2].find(i => i !== iT && i !== iOp));
   for (const [id, sel] of [['colT', iT], ['colOp', iOp], ['colPv', iPv]]) {
     $(id).innerHTML = header.map((h, i) => `<option value="${i}">${esc(h)}</option>`).join(''); $(id).value = sel;
   }
-  // Vorschau
   let ph = '<table><tr>' + header.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>';
   for (const r of rows.slice(0, 8)) ph += '<tr>' + header.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('') + '</tr>';
   $('preview').innerHTML = ph + '</table>';
   $('identInfo').textContent = `${name}: ${rows.length} Datenzeilen, ${nc} Spalten · Trennzeichen „${sep === '\t' ? 'Tab' : sep}“ · Dezimalzeichen „${dec}“`;
-  $('identSetup').classList.remove('hidden'); msg($('identMsg'), '', '');
+  $('identSetup').classList.remove('hidden'); msg($('identMsg'), '', ''); $('identResult').classList.add('hidden');
 }
 function timeColumn(iT) {
   const raw = csv.rows.map(r => r[iT]);
   let unit = $('csvTime').value;
   if (unit === 'auto') unit = isFinite(numVal(raw[0], csv.dec)) ? 'min' : 'ts';
   if (unit === 'ts') {
-    const ms = raw.map(parseTs); const t0 = ms.find(isFinite);
-    if (t0 === undefined) throw new Error('Zeitstempel konnten nicht gelesen werden. Zeiteinheit einstellen?');
-    return { t: ms.map(v => (v - t0) / 60000), unit };
+    const ms = raw.map(parseTs), t0 = ms.find(isFinite);
+    if (t0 === undefined) throw new Error('Zeitstempel konnten nicht gelesen werden – Zeiteinheit einstellen?');
+    return ms.map(v => (v - t0) / 60000);
   }
   const f = { min: 1, s: 1 / 60, h: 60 }[unit];
-  return { t: raw.map(v => numVal(v, csv.dec) * f), unit };
+  return raw.map(v => numVal(v, csv.dec) * f);
 }
-$('csvFile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => loadCsvText(t, f.name)); };
-for (const id of ['csvSep', 'csvDec']) $(id).onchange = () => { const f = $('csvFile').files[0]; if (f) f.text().then(t => loadCsvText(t, f.name)); else if (csv && csv.name === 'Beispieldaten') $('btnDemo').click(); };
-$('btnDemo').onclick = () => {
-  // synthetischer Sprungtest: PT2 (K=1,5 EU/%, τ=2,2 min, ζ=1,3, θ=0,8 min), OP 50→55 % bei 3 min, Abtastung 6 s, Rauschen
-  const n = 401, t = Array.from({ length: n }, (_, i) => i * 0.1), du = t.map(v => v >= 3 ? 5 : 0);
-  const y = simulateOpenLoop('PT2', 1.5, 2.2, 0.8, 1.3, t, du);
+let demoFn = null;
+function reloadCsv() { const f = $('csvFile').files[0]; if (f) { demoFn = null; f.text().then(t => loadCsvText(t, f.name)); } else if (demoFn) demoFn(); }
+$('csvFile').onchange = reloadCsv;
+$('csvSep').onchange = reloadCsv; $('csvDec').onchange = reloadCsv;
+function makeDemo(type, K, tau, dead, damp, opStep, pv0, noise, header) {
+  const n = 401, t = Array.from({ length: n }, (_, i) => i * 0.1), du = t.map(v => v >= 3 ? opStep : 0);
+  const y = simulateOpenLoop(type, K, tau, dead, damp, t, du);
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
   const start = new Date(2026, 0, 15, 10, 0, 0).getTime(), p2 = v => String(v).padStart(2, '0');
-  let txt = 'Zeitstempel;OP Ventil [%];PV Temperatur [°C]\n';
+  let txt = header + '\n';
   for (let i = 0; i < n; i++) {
     const d = new Date(start + t[i] * 60000);
     txt += `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())};` +
-      `${(50 + du[i]).toFixed(1).replace('.', ',')};${(100 + y[i] + rnd() * 0.12).toFixed(3).replace('.', ',')}\n`;
+      `${(50 + du[i]).toFixed(1).replace('.', ',')};${(pv0 + y[i] + rnd() * noise).toFixed(3).replace('.', ',')}\n`;
   }
-  $('csvFile').value = ''; loadCsvText(txt, 'Beispieldaten');
-};
+  return txt;
+}
+function demoTemp() { $('csvFile').value = ''; demoFn = demoTemp; loadCsvText(makeDemo('PT2', 1.5, 2.2, 0.8, 1.3, 5, 100, 0.12, 'Zeitstempel;OP Heizventil [%];PV Temperatur [°C]'), 'Beispiel Temperatur'); }
+function demoLevel() { $('csvFile').value = ''; demoFn = demoLevel; loadCsvText(makeDemo('INT', 0.4, 0.5, 0.3, 1, 4, 50, 0.15, 'Zeitstempel;OP Zulaufventil [%];PV Füllstand [%]'), 'Beispiel Füllstand'); }
+$('btnDemo').onclick = demoTemp; $('btnDemoInt').onclick = demoLevel;
 $('btnIdent').onclick = () => {
   if (!csv) return;
   msg($('identMsg'), 'info', 'Modell wird gefittet …');
@@ -1016,53 +1212,57 @@ $('btnIdent').onclick = () => {
     try {
       const iT = +$('colT').value, iOp = +$('colOp').value, iPv = +$('colPv').value;
       if (new Set([iT, iOp, iPv]).size < 3) throw new Error('Bitte drei unterschiedliche Spalten für Zeit, OP und PV wählen.');
-      const { t } = timeColumn(iT);
-      const op = csv.rows.map(r => numVal(r[iOp], csv.dec)), pv = csv.rows.map(r => numVal(r[iPv], csv.dec));
+      const t = timeColumn(iT), op = csv.rows.map(r => numVal(r[iOp], csv.dec)), pv = csv.rows.map(r => numVal(r[iPv], csv.dec));
       const valid = t.filter((v, i) => isFinite(v) && isFinite(op[i]) && isFinite(pv[i])).length;
       if (valid < 10) throw new Error(`Nur ${valid} gültige Zeilen gefunden. Dezimalzeichen / Spalten / Zeiteinheit prüfen.`);
-      const sel = $('identModel').value, models = sel === 'both' ? ['PT1', 'PT2'] : [sel];
+      const sel = $('identModel').value, models = sel === 'all' ? ['PT1', 'PT2', 'INT'] : [sel];
       const res = {}; for (const m of models) res[m] = identifyModel(t, op, pv, m);
-      showIdent(res);
-      msg($('identMsg'), '', '');
+      showIdent(res); msg($('identMsg'), '', '');
     } catch (ex) { msg($('identMsg'), 'err', 'Identifikation fehlgeschlagen: ' + esc(ex.message)); $('identResult').classList.add('hidden'); }
   }, 30);
 };
+const MODEL_NAME = { PT1: 'PT1', PT2: 'PT2', INT: 'Integrierend' };
 function showIdent(res) {
   $('identResult').classList.remove('hidden');
-  const first = Object.values(res)[0], colors = { PT1: '#e8590c', PT2: '#9c36b5' };
+  const first = Object.values(res)[0], colors = { PT1: '#e8590c', PT2: '#9c36b5', INT: '#0c8599' };
   const left = [{ label: 'PV gemessen', y: first.pvMeas, color: '#1c2530', width: 2.6 }];
-  for (const m in res) left.push({ label: `${m}-Modell`, y: res[m].pvFit, color: colors[m], width: 2, dash: [7, 4] });
-  const [olo, ohi] = opRange(first.op), opad = Math.max(0.5, 0.1 * (ohi - olo));
-  chartI.set({ x: first.t, xLabel: 't [min] (ab Messbeginn)', leftLabel: 'PV [EU]', rightLabel: 'OP [%]',
-    leftRange: rangeOf(left.map(s => s.y)), rightRange: [olo - opad, ohi + opad],
-    left, right: [{ label: 'OP', y: first.op, color: '#1a8f3c', width: 1.6, nd: 2 }] });
-  const best = Object.keys(res).reduce((a, b) => (res[b].r2 > res[a].r2 + 0.002 ? b : a));
-  $('identCards').innerHTML = Object.entries(res).map(([m, r]) => {
-    let extra = '';
+  for (const m in res) left.push({ label: MODEL_NAME[m], y: res[m].pvFit, color: colors[m], width: 2, dash: [7, 4] });
+  chartI.set({ x: first.t, xLabel: 't [min] ab Messbeginn', leftLabel: 'PV [EU]', rightLabel: 'OP [%]',
+    leftRange: rangeOf([first.pvMeas]), rightRange: rangeOf([first.op]), left, right: [{ label: 'OP', y: first.op, color: '#1a8f3c', width: 1.6, nd: 2 }] });
+  // Empfehlung: bestes R², einfacheres Modell bei praktisch gleicher Güte bevorzugt
+  const order = ['PT1', 'INT', 'PT2'].filter(m => res[m]), span = first.t[first.t.length - 1];
+  // Zeitkonstante weit länger als die Messung → Daten zeigen eine Rampe, Modell mit Ausgleich nicht sinnvoll
+  const domT = (m, r) => m === 'PT2' ? (r.damp >= 1 ? r.tau * (r.damp + Math.sqrt(r.damp ** 2 - 1)) : 2 * r.damp * r.tau) : r.tau;
+  const ramp = m => m !== 'INT' && domT(m, res[m]) > 3 * span;
+  const cand = order.filter(m => !ramp(m)), pool = cand.length ? cand : order;
+  let best = pool[0]; for (const m of pool) if (res[m].r2 > res[best].r2 + 0.002) best = m;
+  $('identCards').innerHTML = order.map(m => {
+    const r = res[m]; let rows = '';
+    if (ramp(m)) rows += `<li><span><b>Zeitkonstante viel länger als die Messung</b> – der Prozess verhält sich integrierend.</span></li>`;
+    if (m === 'INT') rows += `<li><span>Integrationsrate Ki</span><b>${fmt(r.gain, 4)} EU/min/%</b></li><li><span>Verzögerung τ</span><b>${fmt(r.tau, 3)} min</b></li>`;
+    else rows += `<li><span>Gain</span><b>${fmt(r.gain, 4)} EU/%OP</b></li><li><span>Tau</span><b>${fmt(r.tau, 3)} min</b></li>`;
+    rows += `<li><span>Totzeit</span><b>${fmt(r.dead, 3)} min</b></li>`;
     if (m === 'PT2') {
-      extra += `<li><span>Dämpfung ζ</span><b>${fmt(r.damp, 3)}</b></li>`;
+      rows += `<li><span>Dämpfung ζ</span><b>${fmt(r.damp, 3)}</b></li>`;
       if (r.damp > 1) {
         const q = Math.sqrt(r.damp ** 2 - 1), T1 = r.tau * (r.damp + q), T2 = r.tau * (r.damp - q);
-        extra += `<li><span>entspricht T1 / T2</span><b>${fmt(T1, 3)} / ${fmt(T2, 3)} min</b></li>`;
-        if (T2 < 0.05 * T1) extra += '<li><span>ζ ≫ 1 → praktisch PT1, PT1-Modell verwenden</span></li>';
+        rows += `<li><span>entspricht T1 / T2</span><b>${fmt(T1, 2)} / ${fmt(T2, 2)} min</b></li>`;
+        if (T2 < 0.05 * T1) rows += '<li><span>ζ ≫ 1 → praktisch PT1</span></li>';
       }
     }
-    const warn = r.r2 < 0.9 ? '<div class="msg err" style="margin-top:8px">Fit eher schlecht – Daten prüfen (Störungen, Rauschen, kein sauberer Sprung?).</div>' : '';
-    const rec = Object.keys(res).length > 1 && m === best ? ' <span class="caption">(empfohlen)</span>' : '';
-    return `<div class="card"><h3><span class="badge" style="background:${colors[m]}"></span>${m}-Modell${rec}</h3>
-      <ul class="kv">
-        <li><span>Gain</span><b>${fmt(r.gain, 4)} EU/%OP</b></li>
-        <li><span>Tau</span><b>${fmt(r.tau, 3)} min</b></li>
-        <li><span>Totzeit</span><b>${fmt(r.dead, 3)} min</b></li>${extra}
-        <li><span>Fit-Güte R²</span><b>${fmt(r.r2, 4)}</b></li>
-      </ul>${warn}
-      <div class="row" style="margin-top:10px"><button class="primary" data-apply="${m}">In Prozessmodell übernehmen</button></div></div>`;
+    rows += `<li><span>Fit-Güte R²</span><b>${fmt(r.r2, 4)}</b></li>`;
+    const warn = r.r2 < 0.9 ? '<div class="msg warn">Fit eher schlecht – Modell passt nicht oder Daten unsauber.</div>' : '';
+    const rec = order.length > 1 && m === best ? ' <span class="pill good">empfohlen</span>' : '';
+    return `<div class="card"><h3><span class="badge" style="background:${colors[m]}"></span>${MODEL_NAME[m]}${rec}</h3>
+      <ul class="kv">${rows}</ul>${warn}
+      <div class="row" style="margin-top:10px"><button class="primary" data-apply="${m}">Übernehmen</button></div></div>`;
   }).join('');
   $('identCards').querySelectorAll('[data-apply]').forEach(b => b.onclick = () => {
     const m = b.dataset.apply, r = res[m];
     setField('model', m); setField('gain', r.gain); setField('tau', r.tau); setField('dead', r.dead); if (m === 'PT2') setField('damp', r.damp);
     run();
-    msg($('identMsg'), 'ok', `${m}-Modell links übernommen. Im Tab „Regler-Tuning“ jetzt z. B. <b>IMC berechnen</b>.`);
+    msg($('identMsg'), 'ok', `${MODEL_NAME[m]}-Modell übernommen. <button class="small" id="goTune">Zum Regler-Tuning →</button>`);
+    $('goTune').onclick = () => showTab('tune');
   });
 }
 
